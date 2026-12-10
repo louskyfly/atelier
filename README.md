@@ -1,36 +1,39 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Atelier
 
-## Getting Started
+Plateforme personnelle : applications, outils, prompts, notes, carnets et inspirations,
+réunis dans un espace unique, synchronisé entre iPad, ordinateur et téléphone.
 
-First, run the development server:
+> Nom de code « Atelier », à confirmer.
+> Ce dépôt remplace progressivement [Nocturne](https://github.com/louskyfly/nocturne),
+> dont le catalogue et le contenu sont repris.
+
+## Démarrer
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Ouvrir http://localhost:3000.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## État actuel
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- Direction visuelle ivoire et anthracite, navigation bureau / tablette / téléphone.
+- Catalogue de 34 applications repris de Nocturne, avec recherche, filtres et deux affichages.
+- Tableau de bord et réglages à l’état réel : aucun service n’est présenté comme connecté.
+- Comptes, synchronisation Supabase et modules métier : étapes suivantes.
 
-## Learn More
+Voir [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) et
+[`docs/MIGRATION-NOCTURNE.md`](docs/MIGRATION-NOCTURNE.md).
 
-To learn more about Next.js, take a look at the following resources:
+## Structure
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```text
+src/
+  app/(app)/        pages de la plateforme (shell commun)
+  components/       shell, catalogue, tableau de bord
+  data/apps.ts      catalogue repris de Nocturne
+  lib/              navigation, utilitaires
+docs/               architecture et migration
+public/apps/        visuels du catalogue
+```
