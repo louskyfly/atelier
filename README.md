@@ -1,4 +1,4 @@
-# Atelier
+﻿# Atelier
 
 Plateforme personnelle : applications, outils, prompts, notes, carnets et inspirations,
 réunis dans un espace unique, synchronisé entre iPad, ordinateur et téléphone.
@@ -21,9 +21,15 @@ Ouvrir http://localhost:3000.
 - Direction visuelle ivoire et anthracite, navigation bureau / tablette / téléphone.
 - Catalogue de 34 applications repris de Nocturne, avec recherche, filtres et deux affichages.
 - Tableau de bord et réglages à l’état réel : aucun service n’est présenté comme connecté.
-- Comptes, synchronisation Supabase et modules métier : étapes suivantes.
+- Schéma Supabase complet (tables, index, recherche plein texte, RLS, stockage) et
+  écrans de connexion, inscription, mot de passe oublié, réinitialisation.
+- Tant que les clés Supabase ne sont pas renseignées, la plateforme reste en mode
+  local et les écrans de compte affichent la procédure de configuration.
 
-Voir [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) et
+Prochaine étape : créer le projet Supabase, puis importer les données Nocturne.
+
+Voir [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md),
+[`docs/SETUP-SUPABASE.md`](docs/SETUP-SUPABASE.md) et
 [`docs/MIGRATION-NOCTURNE.md`](docs/MIGRATION-NOCTURNE.md).
 
 ## Structure
@@ -31,9 +37,13 @@ Voir [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) et
 ```text
 src/
   app/(app)/        pages de la plateforme (shell commun)
-  components/       shell, catalogue, tableau de bord
+  app/(auth)/       connexion, inscription, mot de passe
+  app/auth/         callback et déconnexion
+  components/       shell, catalogue, tableau de bord, formulaires
   data/apps.ts      catalogue repris de Nocturne
-  lib/              navigation, utilitaires
-docs/               architecture et migration
+  lib/supabase/     clients navigateur et serveur, configuration
+supabase/migrations/schema SQL, RLS et stockage
+docs/               architecture, migration, mise en route
 public/apps/        visuels du catalogue
 ```
+
