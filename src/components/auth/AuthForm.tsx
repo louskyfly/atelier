@@ -31,14 +31,22 @@ const COPY: Record<AuthMode, { title: string; intro: string; action: string }> =
 };
 
 function frenchError(message: string) {
-  const map: Record<string, string> = {
-    "Invalid login credentials": "E-mail ou mot de passe incorrect.",
-    "Email not confirmed": "Confirme d’abord ton adresse depuis l’e-mail reçu.",
-    "User already registered": "Un compte existe déjà avec cette adresse.",
-    "Password should be at least 6 characters":
-      "Le mot de passe doit contenir au moins 8 caractères.",
-  };
-  return map[message] ?? message;
+  const noEmail =
+    "Cette adresse ne peut pas recevoir d’e-mail de ce projet Supabase : le service d’envoi intégré ne livre qu’aux adresses de l’équipe. Désactive « Confirm email » dans Supabase, ou configure un SMTP.";
+  const map: Array<[string, string]> = [
+    ["Invalid login credentials", "E-mail ou mot de passe incorrect."],
+    ["Email not confirmed", "Confirme d’abord ton adresse depuis l’e-mail reçu."],
+    ["User already registered", "Un compte existe déjà avec cette adresse."],
+    ["Password should be at least", "Le mot de passe doit contenir au moins 8 caractères."],
+    ["Email address not authorized", noEmail],
+    ["email_address_not_authorized", noEmail],
+    ["email rate limit exceeded", "Limite d’envoi atteinte (2 e-mails par heure avec le service intégré de Supabase). Réessaie plus tard, ou désactive « Confirm email »."],
+    ["For security purposes, you can only request this after", "Patiente quelques secondes avant de redemander un e-mail."],
+    ["Signups not allowed", "Les inscriptions sont désactivées dans ce projet Supabase."],
+    ["Unable to validate email address", "Adresse e-mail invalide."],
+  ];
+  const found = map.find(([needle]) => message.includes(needle));
+  return found ? found[1] : message;
 }
 
 export function AuthForm({ mode }: { mode: AuthMode }) {

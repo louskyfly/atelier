@@ -47,17 +47,42 @@ deviennent actifs ; les pages de la plateforme exigent alors une session.
 
 **Authentication** → **URL Configuration** :
 
-- Site URL : `http://localhost:3000` (puis l’adresse Vercel en production) ;
+- Site URL : l’adresse réellement ouverte — `http://localhost:3000` avec
+  `npm run dev`, `http://localhost:3100` avec `next start -p 3100` — puis
+  l’adresse Vercel en production ;
 - Redirect URLs : ajouter
-  `http://localhost:3000/auth/callback`
+  `http://localhost:3000/auth/callback`,
+  `http://localhost:3100/auth/callback`
   et `https://<domaine>/auth/callback`.
 
 Sans ces URL, les liens de confirmation et de réinitialisation renvoient une erreur.
 
-## 6. Vérifier
+## 6. Si aucun e-mail de confirmation n’arrive
+
+Le service d’envoi intégré à Supabase n’est pas un vrai service d’e-mail : il ne
+livre **qu’aux adresses de l’équipe du projet** et plafonne à **2 e-mails par
+heure**. Toute autre adresse échoue avec `Email address not authorized`, et rien
+n’arrive dans la boîte.
+
+Deux façons de débloquer :
+
+- **Sans e-mail, tout de suite.** **Authentication** → **Sign In / Providers** →
+  **Email** → désactiver **Confirm Email** → enregistrer. L’inscription connecte
+  aussitôt et marque l’adresse comme confirmée. À réactiver avant d’ouvrir la
+  plateforme à d’autres personnes.
+- **Avec de vrais e-mails.** **Authentication** → **Emails** → **SMTP Settings** :
+  brancher un fournisseur (Resend, Postmark, Brevo…). Le plafond passe à
+  30 e-mails par heure, réglable ensuite dans **Rate Limits**.
+
+Sans boîte lisible, « mot de passe oublié » reste inopérant : garder le mot de
+passe dans un gestionnaire, et passer au SMTP avant de compter sur la
+récupération de compte.
+
+## 7. Vérifier
 
 1. Ouvrir `/signup`, créer un compte.
-2. Confirmer l’adresse reçue par e-mail.
+2. Confirmer l’adresse reçue par e-mail (étape sautée si **Confirm Email**
+   est désactivé).
 3. Se connecter, puis vérifier dans **Table Editor** qu’une ligne `profiles` existe.
 4. Se déconnecter et se reconnecter depuis un autre navigateur : la session doit suivre.
 
