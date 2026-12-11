@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Grid2x2, House, Settings } from "lucide-react";
+import { Grid2x2, House, LogOut, Settings } from "lucide-react";
 import { NAV_FOOT, NAV_MAIN, NAV_WORK, SECTION_TITLES, type NavItem } from "@/lib/nav";
 import type { ReactNode } from "react";
 
@@ -32,7 +32,15 @@ function SidebarLink({ item, pathname }: { item: NavItem; pathname: string }) {
   );
 }
 
-export function Shell({ children }: { children: ReactNode }) {
+export function Shell({
+  children,
+  synced = false,
+  email,
+}: {
+  children: ReactNode;
+  synced?: boolean;
+  email?: string | null;
+}) {
   const pathname = usePathname();
   const section =
     Object.entries(SECTION_TITLES).find(([href]) =>
@@ -73,10 +81,26 @@ export function Shell({ children }: { children: ReactNode }) {
         </nav>
 
         <div className="sidebar__foot">
-          <div>Données locales pour l’instant.</div>
-          <div style={{ marginTop: 4, color: "var(--muted-2)" }}>
-            Synchronisation à connecter.
-          </div>
+          {synced ? (
+            <>
+              <div className="sidebar__account" title={email ?? undefined}>
+                {email ?? "Compte connecté"}
+              </div>
+              <form action="/auth/signout" method="post">
+                <button className="sidebar__signout" type="submit">
+                  <LogOut aria-hidden />
+                  Se déconnecter
+                </button>
+              </form>
+            </>
+          ) : (
+            <>
+              <div>Données locales pour l’instant.</div>
+              <div style={{ marginTop: 4, color: "var(--muted-2)" }}>
+                Synchronisation à connecter.
+              </div>
+            </>
+          )}
         </div>
       </aside>
 
@@ -84,9 +108,12 @@ export function Shell({ children }: { children: ReactNode }) {
         <header className="topbar">
           <span className="topbar__title">{section}</span>
           <div className="topbar__right">
-            <span className="sync-pill" title="Aucun compte connecté">
-              <span className="sync-pill__dot" />
-              Non synchronisé
+            <span
+              className="sync-pill"
+              title={synced ? `Connecté avec ${email ?? "ton compte"}` : "Aucun compte connecté"}
+            >
+              <span className="sync-pill__dot" data-on={synced} />
+              {synced ? "Synchronisé" : "Non synchronisé"}
             </span>
           </div>
         </header>

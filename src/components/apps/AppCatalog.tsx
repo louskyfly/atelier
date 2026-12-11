@@ -2,9 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { ArrowUpRight, LayoutGrid, List, Search } from "lucide-react";
-import { APPS, type CatalogApp } from "@/data/apps";
-
-const CATEGORIES = ["Toutes", ...new Set(APPS.map((app) => app.category))];
+import { type CatalogApp } from "@/data/apps";
 
 function normalize(value: string) {
   return value
@@ -21,17 +19,24 @@ function matches(app: CatalogApp, query: string) {
   return haystack.includes(query);
 }
 
-export function AppCatalog() {
+export function AppCatalog({ apps }: { apps: CatalogApp[] }) {
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("Toutes");
   const [view, setView] = useState<"grid" | "list">("grid");
 
+  const categories = useMemo(
+    () => ["Toutes", ...new Set(apps.map((app) => app.category))],
+    [apps],
+  );
+
   const results = useMemo(() => {
     const q = normalize(query.trim());
-    return APPS.filter(
-      (app) => (category === "Toutes" || app.category === category) && matches(app, q),
-    ).sort((a, b) => a.name.localeCompare(b.name, "fr"));
-  }, [query, category]);
+    return apps
+      .filter(
+        (app) => (category === "Toutes" || app.category === category) && matches(app, q),
+      )
+      .sort((a, b) => a.name.localeCompare(b.name, "fr"));
+  }, [apps, query, category]);
 
   return (
     <>
@@ -75,12 +80,12 @@ export function AppCatalog() {
         </div>
 
         <span className="mono" style={{ marginLeft: "auto", color: "var(--muted)", fontSize: 12 }}>
-          {results.length.toString().padStart(2, "0")} / {APPS.length}
+          {results.length.toString().padStart(2, "0")} / {apps.length}
         </span>
       </div>
 
       <div className="chip-row" style={{ marginBottom: 26 }}>
-        {CATEGORIES.map((item) => (
+        {categories.map((item) => (
           <button
             key={item}
             type="button"

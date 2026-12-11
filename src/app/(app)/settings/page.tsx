@@ -1,34 +1,43 @@
 import type { Metadata } from "next";
 import { APPS } from "@/data/apps";
+import { isSupabaseConfigured } from "@/lib/supabase/config";
+import { currentUser } from "@/lib/supabase/server";
 
 export const metadata: Metadata = { title: "Réglages" };
 
-const ROWS = [
-  {
-    title: "Compte",
-    state: "Non configuré",
-    detail:
-      "L’authentification Supabase (inscription, connexion, mot de passe oublié, session persistante) sera branchée à l’étape suivante.",
-  },
-  {
-    title: "Synchronisation",
-    state: "Inactive",
-    detail:
-      "Aucune donnée n’est envoyée nulle part pour l’instant. Le catalogue est embarqué dans l’application.",
-  },
-  {
-    title: "Services externes",
-    state: "Aucun",
-    detail: "Spotify, météo et horaires de train ne sont pas encore reliés.",
-  },
-  {
-    title: "Stockage",
-    state: "Catalogue embarqué",
-    detail: `${APPS.length} applications et ${APPS.filter((app) => app.image).length} visuels sont livrés avec l’application.`,
-  },
-];
+export default async function SettingsPage() {
+  const user = isSupabaseConfigured ? await currentUser() : null;
 
-export default function SettingsPage() {
+  const rows = [
+    {
+      title: "Compte",
+      state: user?.email ?? "Non connecté",
+      detail: user
+        ? "Session active. Le même compte fonctionne sur l’iPad, l’ordinateur et le téléphone."
+        : "Aucune session. La plateforme reste en mode local.",
+    },
+    {
+      title: "Synchronisation",
+      state: user ? "Active" : "Inactive",
+      detail: user
+        ? "Les prompts et le catalogue sont lus et écrits dans PostgreSQL via ton projet Supabase. Les carnets et notes suivront."
+        : "Aucune donnée n’est envoyée : le catalogue affiché est la copie embarquée.",
+    },
+    {
+      title: "Services externes",
+      state: "Aucun",
+      detail:
+        "Spotify, météo et horaires de train ne sont pas encore reliés. Ils apparaîtront ici avec leur état réel une fois connectés.",
+    },
+    {
+      title: "Stockage",
+      state: user ? "Supabase" : "Embarqué",
+      detail: user
+        ? "PostgreSQL pour les données, buckets privés pour les images. Le cache local ne sert que d’accélération."
+        : `${APPS.length} applications et ${APPS.filter((app) => app.image).length} visuels sont livrés avec l’application.`,
+    },
+  ];
+
   return (
     <main className="page">
       <header className="page__head">
@@ -43,18 +52,8 @@ export default function SettingsPage() {
       </header>
 
       <div style={{ borderTop: "1px solid var(--line)" }}>
-        {ROWS.map((row) => (
-          <div
-            key={row.title}
-            style={{
-              display: "grid",
-              gridTemplateColumns: "minmax(140px, 0.6fr) minmax(0, 1.6fr) auto",
-              gap: 20,
-              alignItems: "start",
-              padding: "20px 2px",
-              borderBottom: "1px solid var(--line)",
-            }}
-          >
+        {rows.map((row) => (
+          <div key={row.title} className="settings-row">
             <span style={{ fontWeight: 500, fontSize: 14 }}>{row.title}</span>
             <span style={{ color: "var(--muted)", fontSize: 13.5, lineHeight: 1.6 }}>
               {row.detail}
@@ -65,7 +64,7 @@ export default function SettingsPage() {
       </div>
 
       <p style={{ marginTop: 26, color: "var(--muted-2)", fontSize: 12 }}>
-        Atelier · version 0.1 · socle de migration
+        Atelier · version 0.2 · socle synchronisé
       </p>
     </main>
   );

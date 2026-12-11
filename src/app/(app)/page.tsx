@@ -9,21 +9,60 @@ import {
 } from "lucide-react";
 import { APPS } from "@/data/apps";
 import { TodayHeader } from "@/components/dashboard/TodayHeader";
+import { isSupabaseConfigured } from "@/lib/supabase/config";
+import { currentUser, supabaseServer } from "@/lib/supabase/server";
 
-const CATEGORIES = [...new Set(APPS.map((app) => app.category))];
 const VISUALS = APPS.filter((app) => app.image).length;
 
 const ROADMAP = [
   { label: "Reprise du catalogue Nocturne", state: "Fait" },
   { label: "Direction visuelle et navigation", state: "Fait" },
-  { label: "Comptes et synchronisation Supabase", state: "À faire" },
-  { label: "Migration des carnets et prompts", state: "À faire" },
+  { label: "Comptes et synchronisation Supabase", state: "Fait" },
+  { label: "Bibliothèque de prompts", state: "En cours" },
+  { label: "Migration des carnets et des idées", state: "À faire" },
   { label: "Tableau de bord personnalisable", state: "À faire" },
   { label: "Spotify, SNCF, météo", state: "À faire" },
   { label: "Déploiement public", state: "À faire" },
 ] as const;
 
-export default function DashboardPage() {
+type Counts = {
+  apps: number;
+  prompts: number;
+  notes: number;
+  favorites: number;
+};
+
+async function loadCounts(): Promise<Counts | null> {
+  if (!isSupabaseConfigured || !(await currentUser())) return null;
+
+  try {
+    const supabase = await supabaseServer();
+    const [apps, prompts, notes, favorites] = await Promise.all([
+      supabase.from("apps").select("id", { count: "exact", head: true }).is("deleted_at", null),
+      supabase.from("prompts").select("id", { count: "exact", head: true }).is("deleted_at", null),
+      supabase.from("notes").select("id", { count: "exact", head: true }).is("deleted_at", null),
+      supabase
+        .from("prompts")
+        .select("id", { count: "exact", head: true })
+        .eq("favorite", true)
+        .is("deleted_at", null),
+    ]);
+
+    return {
+      apps: apps.count ?? APPS.length,
+      prompts: prompts.count ?? 0,
+      notes: notes.count ?? 0,
+      favorites: favorites.count ?? 0,
+    };
+  } catch {
+    return null;
+  }
+}
+
+export default async function DashboardPage() {
+  const counts = await loadCounts();
+  const appCount = counts?.apps ?? APPS.length;
+
   return (
     <main className="page">
       <TodayHeader />
@@ -63,13 +102,19 @@ export default function DashboardPage() {
         <section className="card widget widget--third">
           <div className="card__head">
             <h2 className="card__title">Favoris</h2>
-            <span className="badge">Vide</span>
+            <span className="badge">{counts?.favorites ? `${counts.favorites}` : "Vide"}</span>
           </div>
           <div className="widget__body">
             <div className="widget__empty">
               <Star size={20} strokeWidth={1.5} aria-hidden />
-              <strong>Rien d’épinglé.</strong>
-              <span>Les favoris arriveront avec le catalogue synchronisé.</span>
+              <strong>
+                {counts?.favorites ? `${counts.favorites} prompt(s) favori(s).` : "Rien d’épinglé."}
+              </strong>
+              <span>
+                {counts?.favorites
+                  ? "Retrouve-les en tête de la bibliothèque de prompts."
+                  : "Épingle un prompt pour le garder sous la main."}
+              </span>
             </div>
           </div>
         </section>
@@ -98,12 +143,12 @@ export default function DashboardPage() {
           </div>
           <div className="widget__body">
             <div className="stat-row">
-              <span className="stat-value">{APPS.length}</span>
+              <span className="stat-value">{appCount}</span>
               <span className="stat-label">applications</span>
             </div>
             <div className="stat-row">
-              <span className="stat-value">{CATEGORIES.length}</span>
-              <span className="stat-label">catégories · {VISUALS} visuels</span>
+              <span className="stat-value">{counts?.prompts ?? 0}</span>
+              <span className="stat-label">prompts · {VISUALS} visuels</span>
             </div>
             <Link className="btn" href="/apps" style={{ alignSelf: "flex-start", marginTop: "auto" }}>
               <Grid2x2 aria-hidden />
@@ -169,7 +214,7 @@ export default function DashboardPage() {
           </div>
           <div className="card" style={{ padding: "18px 18px 16px" }}>
             <p style={{ margin: 0, fontSize: 13.5, lineHeight: 1.6, color: "var(--muted)" }}>
-              Le catalogue de <strong style={{ color: "var(--ink)" }}>{APPS.length} applications</strong>{" "}
+              Le catalogue de <strong style={{ color: "var(--ink)" }}>{appCount} applications</strong>{" "}
               et ses visuels sont déjà repris. Les carnets, photos, prompts et
               idées restent pour l’instant dans le navigateur où tu as utilisé
               Nocturne : il faut les exporter pour les migrer.
