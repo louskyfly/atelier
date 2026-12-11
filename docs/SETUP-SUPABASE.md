@@ -92,3 +92,24 @@ L’import s’appuie sur les fichiers exportés depuis Nocturne
 (`nocturne-sauvegarde-*.json` et `nocturne-creation-*.json`).
 Il sera branché après la création du compte, pour que les fichiers soient
 rattachés au bon utilisateur.
+
+## Catalogue GitHub
+
+Les dépôts publics du compte défini par `GITHUB_USER` (par défaut `louskyfly`)
+entrent seuls dans le catalogue : nom tiré du dépôt, description, lien,
+thèmes et année. La synchronisation tourne au plus une fois toutes les
+dix minutes, à l’ouverture de `/apps`.
+
+Une fiche déjà présente n’est jamais écrasée : seuls les champs vides sont
+complétés, et seuls les thèmes et le langage sont rafraîchis.
+
+Pour inclure aussi les dépôts privés, créer un jeton GitHub en lecture seule
+(scope `repo`) et le placer dans `.env.local` :
+
+```env
+GITHUB_USER=louskyfly
+GITHUB_TOKEN=ghp_...
+```
+
+Sans jeton, l’API GitHub limite à 60 requêtes par heure et par adresse : très
+au-dessus du besoin, puisque le résultat est mutualisé par processus.
