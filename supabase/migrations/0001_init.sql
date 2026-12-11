@@ -87,8 +87,7 @@ create table if not exists public.apps (
       coalesce(name, '') || ' ' ||
       coalesce(tagline, '') || ' ' ||
       coalesce(description, '') || ' ' ||
-      coalesce(category, '') || ' ' ||
-      coalesce(array_to_string(topics, ' '), ''))
+      coalesce(category, ''))
   ) stored
 );
 
@@ -138,8 +137,7 @@ create table if not exists public.prompts (
     to_tsvector('french',
       coalesce(title, '') || ' ' ||
       coalesce(description, '') || ' ' ||
-      coalesce(body, '') || ' ' ||
-      coalesce(array_to_string(tags, ' '), ''))
+      coalesce(body, ''))
   ) stored
 );
 
@@ -178,8 +176,7 @@ create table if not exists public.notes (
   search tsvector generated always as (
     to_tsvector('french',
       coalesce(title, '') || ' ' ||
-      coalesce(plain_text, '') || ' ' ||
-      coalesce(array_to_string(tags, ' '), ''))
+      coalesce(plain_text, ''))
   ) stored
 );
 
@@ -249,8 +246,7 @@ create table if not exists public.ideas (
     to_tsvector('french',
       coalesce(title, '') || ' ' ||
       coalesce(description, '') || ' ' ||
-      coalesce(category, '') || ' ' ||
-      coalesce(array_to_string(tags, ' '), ''))
+      coalesce(category, ''))
   ) stored
 );
 
