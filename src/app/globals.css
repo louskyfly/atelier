@@ -7,28 +7,32 @@
    ============================================================ */
 
 :root {
-  --paper: #f7f4ee;
-  --surface: #fcfaf6;
-  --surface-2: #f1ede5;
-  --ink: #201f1c;
-  --ink-soft: #3a3833;
-  --muted: #746f66;
-  --muted-2: #9a948a;
-  --line: #e2ddd2;
-  --line-strong: #d3ccbf;
-  --accent: #33424e;
-  --accent-soft: #e8eae9;
-  --terracotta: #a65f45;
-  --success: #4e6b52;
-  --warning: #8a6a33;
-  --danger: #8c3f37;
+  color-scheme: dark;
+
+  --paper: #101114;
+  --surface: #16181c;
+  --surface-2: #1e2026;
+  --ink: #f2eee6;
+  --ink-soft: #d9d3c7;
+  --muted: #a49e93;
+  --muted-2: #7c766c;
+  --line: #26282f;
+  --line-strong: #353841;
+  --accent: #c9a379;
+  --accent-soft: #241f19;
+  --terracotta: #cf7f5f;
+  --success: #86ab8b;
+  --warning: #d8ad67;
+  --danger: #d97f74;
 
   --radius-sm: 6px;
-  --radius: 10px;
-  --radius-lg: 16px;
+  --radius: 12px;
+  --radius-lg: 18px;
 
-  --shadow-card: 0 1px 2px rgba(32, 31, 28, 0.04);
-  --shadow-float: 0 18px 48px -24px rgba(32, 31, 28, 0.35);
+  --shadow-card:
+    inset 0 1px 0 rgba(255, 255, 255, 0.03),
+    0 20px 44px -34px rgba(0, 0, 0, 0.95);
+  --shadow-float: 0 32px 80px -42px rgba(0, 0, 0, 0.9);
 
   --sidebar-w: 248px;
   --rail-w: 76px;
@@ -42,8 +46,8 @@
   --color-muted: var(--muted);
   --color-line: var(--line);
   --color-accent: var(--accent);
-  --font-sans: var(--font-inter);
-  --font-serif: var(--font-instrument);
+  --font-sans: var(--font-ui);
+  --font-serif: var(--font-display);
   --font-mono: var(--font-mono);
 }
 
@@ -59,18 +63,33 @@ html {
 body {
   min-height: 100%;
   margin: 0;
-  background: var(--paper);
+  background:
+    radial-gradient(1100px 620px at 18% -12%, #1b1d22 0%, transparent 62%),
+    var(--paper);
+  background-attachment: fixed;
   color: var(--ink);
-  font-family: var(--font-inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-family: var(--font-ui), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   font-size: 15px;
   line-height: 1.55;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
 
+/* Grain : une texture fine, presque invisible, qui enlève le côté « écran plat ». */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.045;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
 ::selection {
-  background: #ddd6c7;
-  color: var(--ink);
+  background: #3a332a;
+  color: #f7f1e5;
 }
 
 a {
@@ -92,7 +111,7 @@ button {
 /* ---------- Typographie éditoriale ---------- */
 
 .display {
-  font-family: var(--font-instrument), Georgia, "Times New Roman", serif;
+  font-family: var(--font-display), Georgia, "Times New Roman", serif;
   font-weight: 400;
   letter-spacing: -0.015em;
   line-height: 1.05;
@@ -138,7 +157,7 @@ button {
 }
 
 .sidebar__brand strong {
-  font-family: var(--font-instrument), Georgia, serif;
+  font-family: var(--font-display), Georgia, serif;
   font-size: 25px;
   font-weight: 400;
   letter-spacing: -0.01em;
@@ -356,7 +375,7 @@ button {
 
 .page__title {
   margin: 6px 0 0;
-  font-family: var(--font-instrument), Georgia, serif;
+  font-family: var(--font-display), Georgia, serif;
   font-size: clamp(34px, 3.4vw, 46px);
   font-weight: 400;
   letter-spacing: -0.02em;
@@ -460,7 +479,7 @@ button {
 }
 
 .stat-value {
-  font-family: var(--font-instrument), Georgia, serif;
+  font-family: var(--font-display), Georgia, serif;
   font-size: 40px;
   line-height: 1;
 }
@@ -529,8 +548,8 @@ button {
 }
 
 .btn--primary:hover {
-  background: #35332e;
-  border-color: #35332e;
+  background: #fffaf0;
+  border-color: #fffaf0;
 }
 
 .btn svg {
@@ -682,13 +701,31 @@ button {
 }
 
 .app-card__fallback {
+  position: relative;
   display: grid;
   place-items: center;
   height: 100%;
-  font-family: var(--font-instrument), Georgia, serif;
-  font-size: 52px;
-  color: color-mix(in srgb, var(--accent) 55%, var(--paper));
-  background: var(--surface-2);
+  font-family: var(--font-display), Georgia, serif;
+  font-size: 74px;
+  line-height: 1;
+  color: color-mix(in srgb, var(--accent) 72%, var(--ink));
+  background:
+    radial-gradient(120% 90% at 12% 0%, rgba(201, 163, 121, 0.14), transparent 58%),
+    repeating-linear-gradient(
+      135deg,
+      rgba(255, 255, 255, 0.024) 0 1px,
+      transparent 1px 9px
+    ),
+    linear-gradient(160deg, #1d1f25 0%, #14151a 100%);
+}
+
+.app-card__fallback::after {
+  content: "";
+  position: absolute;
+  inset: 14px;
+  border: 1px solid rgba(242, 238, 230, 0.06);
+  border-radius: 4px;
+  pointer-events: none;
 }
 
 .app-card__body {
@@ -770,7 +807,7 @@ button {
   border: 1px solid var(--line);
   border-radius: 8px;
   background: var(--surface-2);
-  font-family: var(--font-instrument), Georgia, serif;
+  font-family: var(--font-display), Georgia, serif;
   font-size: 17px;
 }
 
@@ -802,7 +839,7 @@ button {
 }
 
 .auth-brand strong {
-  font-family: var(--font-instrument), Georgia, serif;
+  font-family: var(--font-display), Georgia, serif;
   font-size: 26px;
   font-weight: 400;
 }
@@ -828,7 +865,7 @@ button {
 
 .auth-title {
   margin: 0;
-  font-family: var(--font-instrument), Georgia, serif;
+  font-family: var(--font-display), Georgia, serif;
   font-size: 32px;
   font-weight: 400;
   letter-spacing: -0.02em;
@@ -1169,7 +1206,7 @@ button {
   border: 0;
   background: transparent;
   color: var(--ink);
-  font-family: var(--font-instrument), Georgia, serif;
+  font-family: var(--font-display), Georgia, serif;
   font-size: clamp(28px, 3vw, 38px);
   letter-spacing: -0.02em;
   outline: none;
@@ -1418,7 +1455,7 @@ button {
 
   .sidebar__brand .sidebar__mark {
     display: block;
-    font-family: var(--font-instrument), Georgia, serif;
+    font-family: var(--font-display), Georgia, serif;
     font-size: 26px;
     line-height: 1;
   }
@@ -1533,4 +1570,190 @@ button {
     animation-duration: 0.001ms !important;
     transition-duration: 0.001ms !important;
   }
+}
+
+/* ============================================================
+   Nocturne — finitions de la version sombre
+   Profondeur, matière et hiérarchie : la page respire sans être vide.
+   ============================================================ */
+
+/* Les surfaces se détachent du fond par un liseré clair, pas par une ombre lourde. */
+.card,
+.widget {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.018), transparent 40%),
+    var(--surface);
+  transition: border-color 160ms ease, transform 160ms ease, box-shadow 160ms ease;
+}
+
+.card:hover,
+.widget:hover {
+  border-color: var(--line-strong);
+}
+
+.app-card {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.02), transparent 45%),
+    var(--surface);
+}
+
+.app-card:hover {
+  border-color: var(--line-strong);
+  transform: translateY(-2px);
+  box-shadow: 0 26px 50px -34px rgba(0, 0, 0, 0.95);
+}
+
+.app-card__media img {
+  filter: saturate(0.94) contrast(1.02);
+}
+
+.sidebar {
+  background: linear-gradient(180deg, #17191d 0%, #131418 100%);
+}
+
+.topbar {
+  background: color-mix(in srgb, var(--paper) 82%, transparent);
+}
+
+/* Titres : une graisse et un interlettrage qui tiennent mieux dans le noir. */
+.page__title,
+.display {
+  font-weight: 400;
+  letter-spacing: -0.018em;
+}
+
+.page__title {
+  font-size: clamp(36px, 3.6vw, 50px);
+}
+
+.sidebar__brand strong {
+  letter-spacing: 0.005em;
+}
+
+/* Champs et pastilles : lisibles sur fond sombre, sans halo. */
+.search input,
+textarea,
+input,
+select {
+  color: var(--ink);
+}
+
+.search input::placeholder,
+textarea::placeholder,
+input::placeholder {
+  color: var(--muted-2);
+}
+
+.chip:hover {
+  border-color: var(--line-strong);
+}
+
+.chip[data-on="true"] {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: #121316;
+}
+
+.badge {
+  border-color: var(--line-strong);
+}
+
+/* Barres de défilement discrètes, accordées au fond. */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #2c2f36 transparent;
+}
+
+*::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+*::-webkit-scrollbar-thumb {
+  background: #2c2f36;
+  border: 3px solid transparent;
+  background-clip: content-box;
+  border-radius: 999px;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background: #3a3e47;
+  background-clip: content-box;
+}
+
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* Les images de couverture gardent un cadre net, jamais un bord blanc. */
+.app-card__media {
+  background: #14151a;
+}
+
+/* Une ombre douce en bas des visuels : les captures claires ne crient plus. */
+.app-card__media::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 42%;
+  background: linear-gradient(180deg, transparent, rgba(16, 17, 20, 0.5));
+  pointer-events: none;
+}
+
+/* En-tête de page : un filet qui sépare le titre du contenu. */
+.page__head {
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 20px;
+}
+
+/* Étapes terminées : une teinte, pas un bouton blanc. */
+.badge[data-done="true"] {
+  border-color: transparent;
+  background: rgba(134, 171, 139, 0.14);
+  color: var(--success);
+}
+
+/* État vide : dessiné, pas laissé en pointillés. */
+.empty-state {
+  position: relative;
+  padding: 64px 24px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background:
+    radial-gradient(80% 120% at 50% 0%, rgba(201, 163, 121, 0.05), transparent 60%),
+    var(--surface);
+  text-align: center;
+  color: var(--muted);
+  font-size: 14.5px;
+}
+
+.empty-state::before {
+  content: "";
+  display: block;
+  width: 28px;
+  height: 1px;
+  margin: 0 auto 18px;
+  background: var(--accent);
+  opacity: 0.7;
+}
+
+/* Navigation : le repère actif prend la teinte de la maison. */
+.nav-item[data-active="true"]::before {
+  background: var(--accent);
+}
+
+/* Étiquettes : la petite mono éditoriale, cohérente partout. */
+.eyebrow,
+.card__title {
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  font-size: 10.5px;
+  text-transform: uppercase;
+  color: var(--muted-2);
+}
+
+.card__title {
+  font-size: 11px;
+  color: var(--ink-soft);
 }

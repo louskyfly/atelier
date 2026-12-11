@@ -36,7 +36,6 @@ export default async function AppsPage() {
               : `Les ${apps.length} projets de Nocturne, affichés depuis la copie embarquée le temps que le compte finisse de s’initialiser.`}
           </p>
         </div>
-        <span className="badge">{synced ? "Synchronisé" : "Copie locale"}</span>
       </header>
 
       <AppCatalog apps={apps} />

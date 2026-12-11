@@ -192,15 +192,7 @@ export default async function DashboardPage() {
                 }}
               >
                 <span style={{ fontSize: 14 }}>{step.label}</span>
-                <span
-                  className="badge"
-                  data-done={step.state === "Fait"}
-                  style={
-                    step.state === "Fait"
-                      ? { borderColor: "transparent", background: "var(--ink)", color: "var(--paper)" }
-                      : undefined
-                  }
-                >
+                <span className="badge" data-done={step.state === "Fait"}>
                   {step.state}
                 </span>
               </div>
