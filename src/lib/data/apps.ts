@@ -69,7 +69,23 @@ export async function seedAppsIfEmpty(
   if (error) throw error;
   if (count && count > 0) return;
 
-  const rows = APPS.map((app) => ({
+  const { data: existing, error: existingError } = await supabase
+    .from("apps")
+    .select("source_id")
+    .not("source_id", "is", null);
+
+  if (existingError) throw existingError;
+
+  const known = new Set(
+    (existing as Array<{ source_id: string | null }> | null)
+      ?.map((row) => row.source_id)
+      .filter((value): value is string => Boolean(value)) ?? [],
+  );
+
+  const missing = APPS.filter((app) => !known.has(app.id));
+  if (!missing.length) return;
+
+  const rows = missing.map((app) => ({
     user_id: userId,
     name: app.name,
     tagline: app.tagline,
