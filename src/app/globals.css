@@ -1757,3 +1757,54 @@ input::placeholder {
   font-size: 11px;
   color: var(--ink-soft);
 }
+
+/* Réglages : titre, description, valeur. */
+.settings-row h2 {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+.settings-row p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--muted);
+}
+
+.settings-note {
+  margin: 18px 0 0;
+  font-size: 11.5px;
+  letter-spacing: 0.02em;
+  color: var(--muted-2);
+}
+
+/* Pied du catalogue : l'actualisation GitHub. */
+.catalog-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-top: 26px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+}
+
+.catalog-foot__note {
+  color: var(--muted-2);
+  font-size: 11px;
+}
+
+/* Une carte de prompt ouvre l'éditeur : bouton, mais sans le look d'un bouton. */
+.prompt-card__link {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}

@@ -1,34 +1,15 @@
 "use client";
 
-import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState, useTransition } from "react";
-import {
-  ArrowLeft,
-  Copy,
-  Download,
-  History,
-  Save,
-  Trash2,
-} from "lucide-react";
-import {
-  deletePrompt,
-  duplicatePrompt,
-  restoreVersion,
-  savePrompt,
-  saveVersion,
-} from "@/lib/actions/prompts";
-import {
-  PROMPT_CATEGORIES,
-  formatDateTime,
-  type PromptRecord,
-  type PromptVersion,
-} from "@/lib/prompts";
+import { useEffect, useRef, useState } from "react";
+import { ArrowLeft, Copy, Download, Save, Trash2 } from "lucide-react";
+import { PROMPT_CATEGORIES, formatDateTime, type PromptRecord } from "@/lib/prompts";
+import { deletePrompt, duplicatePrompt, listApps, savePrompt } from "@/lib/local/store";
 
 type Props = {
   prompt: PromptRecord;
-  versions: PromptVersion[];
-  apps: { id: string; name: string }[];
+  onClose: () => void;
+  onChanged: () => Promise<void> | void;
+  onDeleted: () => Promise<void> | void;
 };
 
 type FormState = {
@@ -37,7 +18,6 @@ type FormState = {
   body: string;
   category: string;
   tags: string;
-  projectAppId: string | null;
 };
 
 function toForm(prompt: PromptRecord): FormState {
@@ -47,124 +27,85 @@ function toForm(prompt: PromptRecord): FormState {
     body: prompt.body,
     category: prompt.category,
     tags: prompt.tags.join(", "),
-    projectAppId: prompt.project_app_id,
   };
 }
 
-export function PromptEditor({ prompt, versions, apps }: Props) {
-  const router = useRouter();
+export function PromptEditor({ prompt, onClose, onChanged, onDeleted }: Props) {
   const [form, setForm] = useState<FormState>(() => toForm(prompt));
   const [status, setStatus] = useState<"idle" | "saving" | "saved" | "error">("idle");
-  const [savedAt, setSavedAt] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [savedAt, setSavedAt] = useState<string | null>(prompt.updated_at);
   const [copied, setCopied] = useState(false);
   const [confirming, setConfirming] = useState(false);
-  const [pending, startTransition] = useTransition();
-  const initial = useRef(true);
+  const [apps, setApps] = useState<{ id: string; name: string }[]>([]);
+  const [projectAppId, setProjectAppId] = useState<string | null>(prompt.project_app_id);
   const latest = useRef(form);
   latest.current = form;
+  const first = useRef(true);
 
   useEffect(() => {
-    if (initial.current) {
-      initial.current = false;
+    listApps()
+      .then((rows) => setApps(rows.map((app) => ({ id: app.id, name: app.name })).sort((a, b) => a.name.localeCompare(b.name, "fr"))))
+      .catch(() => {});
+  }, []);
+
+  useEffect(() => {
+    if (first.current) {
+      first.current = false;
       return;
     }
 
     const timer = window.setTimeout(async () => {
       setStatus("saving");
-      setError(null);
       try {
-        const result = await savePrompt(prompt.id, {
+        const saved = await savePrompt(prompt.id, {
           title: latest.current.title.trim() || "Sans titre",
           description: latest.current.description,
           body: latest.current.body,
-          category: latest.current.category as (typeof PROMPT_CATEGORIES)[number],
+          category: latest.current.category,
           tags: latest.current.tags
             .split(",")
             .map((tag) => tag.trim())
             .filter(Boolean),
-          projectAppId: latest.current.projectAppId,
+          project_app_id: projectAppId,
         });
+        if (saved) setSavedAt(saved.updated_at);
         setStatus("saved");
-        setSavedAt(result.savedAt);
-      } catch (caught) {
+        await onChanged();
+      } catch {
         setStatus("error");
-        setError((caught as Error).message);
       }
-    }, 900);
+    }, 600);
 
     return () => window.clearTimeout(timer);
-  }, [form, prompt.id]);
+  }, [form, projectAppId, prompt.id, onChanged]);
 
-  function update<K extends keyof FormState>(key: K, value: FormState[K]) {
-    setForm((current) => ({ ...current, [key]: value }));
-  }
+  const stamp = savedAt ? `Enregistré ${formatDateTime(savedAt)}` : "Brouillon";
 
-  async function copy() {
-    await navigator.clipboard.writeText(form.body);
-    setCopied(true);
-    window.setTimeout(() => setCopied(false), 1600);
-  }
-
-  function download(extension: "md" | "txt") {
-    const name = form.title.trim().replace(/[^\p{L}\p{N}]+/gu, "-").replace(/^-|-$/g, "") || "prompt";
+  function download(kind: "md" | "txt") {
+    const title = form.title.trim() || "sans-titre";
     const content =
-      extension === "md"
-        ? [`# ${form.title}`, form.description, "```text", form.body, "```"].filter(Boolean).join("\n\n")
-        : `${form.title}\n\n${form.description}\n\n${form.body}`;
-    const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
+      kind === "md"
+        ? `# ${title}\n\n${form.description ? form.description + "\n\n" : ""}${form.body}\n`
+        : `${title}\n\n${form.description ? form.description + "\n\n" : ""}${form.body}\n`;
+    const blob = new Blob([content], { type: kind === "md" ? "text/markdown" : "text/plain" });
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
-    link.download = `${name}.${extension}`;
+    link.download = `${title.toLowerCase().replace(/[^a-z0-9]+/g, "-")}.${kind === "md" ? "md" : "txt"}`;
     link.click();
-    window.setTimeout(() => URL.revokeObjectURL(url), 3000);
-  }
-
-  function remove() {
-    startTransition(async () => {
-      await deletePrompt(prompt.id);
-      router.push("/prompts");
-    });
-  }
-
-  function duplicate() {
-    startTransition(async () => {
-      const id = await duplicatePrompt(prompt.id);
-      router.push(`/prompts/${id}`);
-    });
-  }
-
-  function snapshot() {
-    startTransition(async () => {
-      await saveVersion(prompt.id, "");
-      router.refresh();
-    });
-  }
-
-  function restore(versionId: string, body: string) {
-    startTransition(async () => {
-      await restoreVersion(prompt.id, versionId);
-      setForm((current) => ({ ...current, body }));
-      router.refresh();
-    });
+    URL.revokeObjectURL(url);
   }
 
   return (
     <main className="page page--editor">
       <div className="editor-top">
-        <Link className="back-link" href="/prompts">
+        <button className="back-link" type="button" onClick={onClose}>
           <ArrowLeft aria-hidden />
-          Prompts
-        </Link>
+          Bibliothèque
+        </button>
         <span className="editor-status" data-state={status}>
-          {status === "saving"
-            ? "Enregistrement…"
-            : status === "saved" && savedAt
-              ? `Enregistré à ${new Date(savedAt).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}`
-              : status === "error"
-                ? "Erreur d’enregistrement"
-                : "Modifications enregistrées automatiquement"}
+          <Save aria-hidden />
+          {status === "saving" ? "Enregistrement…" : status === "error" ? "Échec" : stamp}
         </span>
       </div>
 
@@ -173,28 +114,25 @@ export function PromptEditor({ prompt, versions, apps }: Props) {
           <input
             className="editor-title"
             value={form.title}
-            onChange={(event) => update("title", event.target.value)}
-            placeholder="Titre du prompt"
+            placeholder="Sans titre"
+            onChange={(event) => setForm({ ...form, title: event.target.value })}
             aria-label="Titre du prompt"
           />
           <input
             className="editor-desc"
             value={form.description}
-            onChange={(event) => update("description", event.target.value)}
-            placeholder="Une phrase pour te rappeler à quoi il sert"
+            placeholder="À quoi sert ce prompt, en une phrase."
+            onChange={(event) => setForm({ ...form, description: event.target.value })}
             aria-label="Description"
           />
-
           <textarea
             className="editor-body"
             value={form.body}
-            onChange={(event) => update("body", event.target.value)}
-            placeholder="Colle ou écris ton prompt ici. Markdown, retours à la ligne et code sont conservés tels quels."
+            placeholder="Le texte du prompt…"
+            onChange={(event) => setForm({ ...form, body: event.target.value })}
             aria-label="Contenu du prompt"
             spellCheck={false}
           />
-
-          {error ? <p className="auth-error">{error}</p> : null}
         </section>
 
         <aside className="editor-side">
@@ -203,9 +141,9 @@ export function PromptEditor({ prompt, versions, apps }: Props) {
             <label className="field">
               <span>Catégorie</span>
               <select
-                value={form.category}
-                onChange={(event) => update("category", event.target.value)}
                 className="input"
+                value={form.category}
+                onChange={(event) => setForm({ ...form, category: event.target.value })}
               >
                 {PROMPT_CATEGORIES.map((category) => (
                   <option key={category} value={category}>
@@ -214,25 +152,23 @@ export function PromptEditor({ prompt, versions, apps }: Props) {
                 ))}
               </select>
             </label>
-
             <label className="field">
               <span>Étiquettes</span>
               <input
-                value={form.tags}
-                onChange={(event) => update("tags", event.target.value)}
-                placeholder="iPad, OpenCode, design"
                 className="input"
+                value={form.tags}
+                placeholder="design, ipad"
+                onChange={(event) => setForm({ ...form, tags: event.target.value })}
               />
             </label>
-
             <label className="field">
-              <span>Projet associé</span>
+              <span>Application liée</span>
               <select
-                value={form.projectAppId ?? ""}
-                onChange={(event) => update("projectAppId", event.target.value || null)}
                 className="input"
+                value={projectAppId ?? ""}
+                onChange={(event) => setProjectAppId(event.target.value || null)}
               >
-                <option value="">Aucun</option>
+                <option value="">Aucune</option>
                 {apps.map((app) => (
                   <option key={app.id} value={app.id}>
                     {app.name}
@@ -243,37 +179,64 @@ export function PromptEditor({ prompt, versions, apps }: Props) {
           </div>
 
           <div className="side-block side-actions">
-            <button className="btn" type="button" onClick={copy} disabled={!form.body}>
+            <button
+              className="btn"
+              type="button"
+              onClick={async () => {
+                await navigator.clipboard.writeText(form.body);
+                setCopied(true);
+                window.setTimeout(() => setCopied(false), 1600);
+              }}
+              disabled={!form.body}
+            >
               <Copy aria-hidden />
               {copied ? "Copié" : "Copier le prompt"}
             </button>
+
             <div className="button-row">
               <button className="btn btn--small" type="button" onClick={() => download("md")}>
-                <Download aria-hidden /> Markdown
+                <Download aria-hidden />
+                .md
               </button>
               <button className="btn btn--small" type="button" onClick={() => download("txt")}>
-                <Download aria-hidden /> TXT
+                <Download aria-hidden />
+                .txt
               </button>
             </div>
+
             <div className="button-row">
-              <button className="btn btn--small" type="button" onClick={duplicate} disabled={pending}>
+              <button
+                className="btn btn--small"
+                type="button"
+                onClick={async () => {
+                  const copy = await duplicatePrompt(prompt.id);
+                  if (copy) {
+                    await onChanged();
+                    onClose();
+                  }
+                }}
+              >
                 Dupliquer
               </button>
-              <button
-                className="btn btn--small btn--danger"
-                type="button"
-                onClick={() => setConfirming(true)}
-                disabled={pending}
-              >
-                <Trash2 aria-hidden /> Supprimer
+              <button className="btn btn--small btn--danger" type="button" onClick={() => setConfirming(true)}>
+                <Trash2 aria-hidden />
+                Supprimer
               </button>
             </div>
+
             {confirming ? (
               <div className="confirm-box">
-                <p>Supprimer ce prompt ? Il restera restaurable côté base.</p>
+                <p>Supprimer ce prompt ? Cette action ne peut pas être annulée.</p>
                 <div className="button-row">
-                  <button className="btn btn--small btn--danger" type="button" onClick={remove}>
-                    Confirmer
+                  <button
+                    className="btn btn--small btn--danger"
+                    type="button"
+                    onClick={async () => {
+                      await deletePrompt(prompt.id);
+                      await onDeleted();
+                    }}
+                  >
+                    Oui, supprimer
                   </button>
                   <button className="btn btn--small" type="button" onClick={() => setConfirming(false)}>
                     Annuler
@@ -284,34 +247,10 @@ export function PromptEditor({ prompt, versions, apps }: Props) {
           </div>
 
           <div className="side-block">
-            <div className="side-head">
-              <span className="eyebrow">Versions</span>
-              <button className="btn btn--small" type="button" onClick={snapshot} disabled={pending}>
-                <Save aria-hidden /> Figer
-              </button>
-            </div>
-            {versions.length === 0 ? (
-              <p className="side-empty">Aucune version figée. Les sauvegardes automatiques créent un point toutes les cinq minutes.</p>
-            ) : (
-              <ul className="version-list">
-                {versions.map((version) => (
-                  <li key={version.id}>
-                    <div>
-                      <span className="mono">{formatDateTime(version.created_at)}</span>
-                      <span className="version-label">{version.label ?? "Version"}</span>
-                    </div>
-                    <button
-                      type="button"
-                      className="link-button"
-                      onClick={() => restore(version.id, version.body)}
-                      disabled={pending}
-                    >
-                      <History aria-hidden /> Restaurer
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            )}
+            <p className="side-empty">
+              Les modifications sont enregistrées dans ce navigateur au fil de la frappe.
+              L’export <strong>.md</strong> sert de sauvegarde si tu vides les données du site.
+            </p>
           </div>
         </aside>
       </div>

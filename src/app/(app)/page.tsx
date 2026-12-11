@@ -1,4 +1,7 @@
+"use client";
+
 import Link from "next/link";
+import { useEffect, useState } from "react";
 import {
   ArrowUpRight,
   CloudSun,
@@ -9,59 +12,50 @@ import {
 } from "lucide-react";
 import { APPS } from "@/data/apps";
 import { TodayHeader } from "@/components/dashboard/TodayHeader";
-import { isSupabaseConfigured } from "@/lib/supabase/config";
-import { currentUser, supabaseServer } from "@/lib/supabase/server";
+import { ensureSeed, listApps, listNotes, listPrompts } from "@/lib/local/store";
 
 const VISUALS = APPS.filter((app) => app.image).length;
 
 const ROADMAP = [
   { label: "Reprise du catalogue Nocturne", state: "Fait" },
   { label: "Direction visuelle et navigation", state: "Fait" },
-  { label: "Comptes et synchronisation Supabase", state: "Fait" },
+  { label: "Mode sombre et typographie", state: "Fait" },
+  { label: "Stockage local dans le navigateur", state: "Fait" },
+  { label: "Catalogue alimenté par GitHub", state: "Fait" },
   { label: "Bibliothèque de prompts", state: "En cours" },
-  { label: "Migration des carnets et des idées", state: "À faire" },
+  { label: "Import des carnets Nocturne", state: "À faire" },
   { label: "Tableau de bord personnalisable", state: "À faire" },
-  { label: "Spotify, SNCF, météo", state: "À faire" },
-  { label: "Déploiement public", state: "À faire" },
 ] as const;
 
-type Counts = {
-  apps: number;
-  prompts: number;
-  notes: number;
-  favorites: number;
-};
+type Counts = { apps: number; prompts: number; notes: number; favorites: number };
 
-async function loadCounts(): Promise<Counts | null> {
-  if (!isSupabaseConfigured || !(await currentUser())) return null;
+export default function DashboardPage() {
+  const [counts, setCounts] = useState<Counts>({
+    apps: APPS.length,
+    prompts: 0,
+    notes: 0,
+    favorites: 0,
+  });
 
-  try {
-    const supabase = await supabaseServer();
-    const [apps, prompts, notes, favorites] = await Promise.all([
-      supabase.from("apps").select("id", { count: "exact", head: true }).is("deleted_at", null),
-      supabase.from("prompts").select("id", { count: "exact", head: true }).is("deleted_at", null),
-      supabase.from("notes").select("id", { count: "exact", head: true }).is("deleted_at", null),
-      supabase
-        .from("prompts")
-        .select("id", { count: "exact", head: true })
-        .eq("favorite", true)
-        .is("deleted_at", null),
-    ]);
+  useEffect(() => {
+    let alive = true;
 
-    return {
-      apps: apps.count ?? APPS.length,
-      prompts: prompts.count ?? 0,
-      notes: notes.count ?? 0,
-      favorites: favorites.count ?? 0,
+    (async () => {
+      await ensureSeed();
+      const [apps, prompts, notes] = await Promise.all([listApps(), listPrompts(), listNotes()]);
+      if (!alive) return;
+      setCounts({
+        apps: apps.length || APPS.length,
+        prompts: prompts.length,
+        notes: notes.length,
+        favorites: prompts.filter((prompt) => prompt.favorite).length,
+      });
+    })().catch(() => {});
+
+    return () => {
+      alive = false;
     };
-  } catch {
-    return null;
-  }
-}
-
-export default async function DashboardPage() {
-  const counts = await loadCounts();
-  const appCount = counts?.apps ?? APPS.length;
+  }, []);
 
   return (
     <main className="page">
@@ -78,8 +72,9 @@ export default async function DashboardPage() {
               <Headphones size={20} strokeWidth={1.5} aria-hidden />
               <strong>Spotify n’est pas encore relié.</strong>
               <span>
-                La connexion OAuth sera ajoutée avec les comptes. Le morceau,
-                la pochette et la progression viendront de l’API officielle.
+                La connexion se fera directement depuis le navigateur, sans
+                serveur relais : le morceau et sa pochette viendront de l’API
+                officielle.
               </span>
             </div>
           </div>
@@ -102,16 +97,16 @@ export default async function DashboardPage() {
         <section className="card widget widget--third">
           <div className="card__head">
             <h2 className="card__title">Favoris</h2>
-            <span className="badge">{counts?.favorites ? `${counts.favorites}` : "Vide"}</span>
+            <span className="badge">{counts.favorites ? `${counts.favorites}` : "Vide"}</span>
           </div>
           <div className="widget__body">
             <div className="widget__empty">
               <Star size={20} strokeWidth={1.5} aria-hidden />
               <strong>
-                {counts?.favorites ? `${counts.favorites} prompt(s) favori(s).` : "Rien d’épinglé."}
+                {counts.favorites ? `${counts.favorites} prompt(s) favori(s).` : "Rien d’épinglé."}
               </strong>
               <span>
-                {counts?.favorites
+                {counts.favorites
                   ? "Retrouve-les en tête de la bibliothèque de prompts."
                   : "Épingle un prompt pour le garder sous la main."}
               </span>
@@ -139,15 +134,15 @@ export default async function DashboardPage() {
         <section className="card widget widget--fourth">
           <div className="card__head">
             <h2 className="card__title">Catalogue</h2>
-            <span className="badge badge--soft">Repris de Nocturne</span>
+            <span className="badge badge--soft">Local + GitHub</span>
           </div>
           <div className="widget__body">
             <div className="stat-row">
-              <span className="stat-value">{appCount}</span>
+              <span className="stat-value">{counts.apps}</span>
               <span className="stat-label">applications</span>
             </div>
             <div className="stat-row">
-              <span className="stat-value">{counts?.prompts ?? 0}</span>
+              <span className="stat-value">{counts.prompts}</span>
               <span className="stat-label">prompts · {VISUALS} visuels</span>
             </div>
             <Link className="btn" href="/apps" style={{ alignSelf: "flex-start", marginTop: "auto" }}>
@@ -160,13 +155,18 @@ export default async function DashboardPage() {
         <section className="card widget widget--fourth">
           <div className="card__head">
             <h2 className="card__title">Notes rapides</h2>
-            <span className="badge">À venir</span>
+            <span className="badge">{counts.notes ? `${counts.notes}` : "Vide"}</span>
           </div>
           <div className="widget__body">
             <div className="widget__empty">
-              <strong>Le bloc-notes arrive après la synchronisation.</strong>
+              <strong>
+                {counts.notes
+                  ? `${counts.notes} note(s) dans ce navigateur.`
+                  : "Aucune note pour l’instant."}
+              </strong>
               <span>
-                Il sera indépendant de la bibliothèque de prompts, comme demandé.
+                Les notes restent dans ce navigateur, comme le reste : rien ne
+                part sur un serveur.
               </span>
             </div>
           </div>
@@ -206,7 +206,7 @@ export default async function DashboardPage() {
           </div>
           <div className="card" style={{ padding: "18px 18px 16px" }}>
             <p style={{ margin: 0, fontSize: 13.5, lineHeight: 1.6, color: "var(--muted)" }}>
-              Le catalogue de <strong style={{ color: "var(--ink)" }}>{appCount} applications</strong>{" "}
+              Le catalogue de <strong style={{ color: "var(--ink)" }}>{counts.apps} applications</strong>{" "}
               et ses visuels sont déjà repris. Les carnets, photos, prompts et
               idées restent pour l’instant dans le navigateur où tu as utilisé
               Nocturne : il faut les exporter pour les migrer.

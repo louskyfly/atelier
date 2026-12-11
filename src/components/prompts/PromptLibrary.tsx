@@ -1,20 +1,30 @@
 "use client";
 
-import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useMemo, useState, useTransition } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Copy, Plus, Search, Star } from "lucide-react";
-import { createPrompt, togglePromptFavorite } from "@/lib/actions/prompts";
 import { PROMPT_CATEGORIES, formatDate, type PromptRecord } from "@/lib/prompts";
+import { createPrompt, listPrompts, savePrompt } from "@/lib/local/store";
+import { PromptEditor } from "./PromptEditor";
 
 type Filter = "all" | "favorites" | string;
 
-export function PromptLibrary({ prompts }: { prompts: PromptRecord[] }) {
-  const router = useRouter();
+export function PromptLibrary() {
+  const [prompts, setPrompts] = useState<PromptRecord[]>([]);
+  const [ready, setReady] = useState(false);
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<Filter>("all");
-  const [pending, startTransition] = useTransition();
+  const [editing, setEditing] = useState<string | null>(null);
   const [copied, setCopied] = useState<string | null>(null);
+
+  async function refresh() {
+    setPrompts(await listPrompts());
+  }
+
+  useEffect(() => {
+    refresh()
+      .catch(() => {})
+      .finally(() => setReady(true));
+  }, []);
 
   const counts = useMemo(() => {
     const result: Record<string, number> = { all: prompts.length, favorites: 0 };
@@ -32,31 +42,49 @@ export function PromptLibrary({ prompts }: { prompts: PromptRecord[] }) {
       .toLowerCase()
       .trim();
 
-    return prompts.filter((prompt) => {
-      if (filter === "favorites" && !prompt.favorite) return false;
-      if (filter !== "all" && filter !== "favorites" && prompt.category !== filter) {
-        return false;
-      }
-      if (!q) return true;
-      const haystack = `${prompt.title} ${prompt.description} ${prompt.body} ${prompt.tags.join(" ")}`
-        .normalize("NFD")
-        .replace(/[\u0300-\u036f]/g, "")
-        .toLowerCase();
-      return haystack.includes(q);
-    });
+    return prompts
+      .filter((prompt) => {
+        if (filter === "favorites" && !prompt.favorite) return false;
+        if (filter !== "all" && filter !== "favorites" && prompt.category !== filter) return false;
+        if (!q) return true;
+        const haystack = `${prompt.title} ${prompt.description} ${prompt.body} ${prompt.tags.join(" ")}`
+          .normalize("NFD")
+          .replace(/[\u0300-\u036f]/g, "")
+          .toLowerCase();
+        return haystack.includes(q);
+      })
+      .sort((a, b) => b.updated_at.localeCompare(a.updated_at));
   }, [prompts, query, filter]);
 
-  function create() {
-    startTransition(async () => {
-      const id = await createPrompt();
-      router.push(`/prompts/${id}`);
-    });
+  async function create() {
+    const prompt = await createPrompt();
+    await refresh();
+    setEditing(prompt.id);
   }
 
   async function copy(prompt: PromptRecord) {
     await navigator.clipboard.writeText(prompt.body);
     setCopied(prompt.id);
     window.setTimeout(() => setCopied((current) => (current === prompt.id ? null : current)), 1600);
+  }
+
+  const current = editing ? prompts.find((prompt) => prompt.id === editing) ?? null : null;
+
+  if (current) {
+    return (
+      <PromptEditor
+        prompt={current}
+        onClose={() => {
+          setEditing(null);
+          refresh().catch(() => {});
+        }}
+        onChanged={refresh}
+        onDeleted={async () => {
+          setEditing(null);
+          await refresh();
+        }}
+      />
+    );
   }
 
   return (
@@ -72,19 +100,14 @@ export function PromptLibrary({ prompts }: { prompts: PromptRecord[] }) {
             aria-label="Rechercher un prompt"
           />
         </div>
-        <button className="btn btn--primary" type="button" onClick={create} disabled={pending}>
+        <button className="btn btn--primary" type="button" onClick={create}>
           <Plus aria-hidden />
-          {pending ? "Création…" : "Nouveau prompt"}
+          Nouveau prompt
         </button>
       </div>
 
       <div className="chip-row prompt-filters">
-        <button
-          type="button"
-          className="chip"
-          data-on={filter === "all"}
-          onClick={() => setFilter("all")}
-        >
+        <button type="button" className="chip" data-on={filter === "all"} onClick={() => setFilter("all")}>
           Tous <span className="chip__count">{counts.all ?? 0}</span>
         </button>
         <button
@@ -109,11 +132,11 @@ export function PromptLibrary({ prompts }: { prompts: PromptRecord[] }) {
         ))}
       </div>
 
-      {visible.length === 0 ? (
+      {!ready ? null : visible.length === 0 ? (
         <div className="empty-state">
           <p>
             {prompts.length === 0
-              ? "Aucun prompt pour l’instant. Crée le premier : il sera synchronisé sur tous tes appareils."
+              ? "Aucun prompt pour l’instant. Crée le premier : il est enregistré dans ce navigateur."
               : "Aucun prompt ne correspond à ce filtre."}
           </p>
         </div>
@@ -129,28 +152,24 @@ export function PromptLibrary({ prompts }: { prompts: PromptRecord[] }) {
                   aria-label={prompt.favorite ? "Retirer des favoris" : "Ajouter aux favoris"}
                   aria-pressed={prompt.favorite}
                   data-on={prompt.favorite}
-                  onClick={() =>
-                    startTransition(() => togglePromptFavorite(prompt.id, !prompt.favorite))
-                  }
+                  onClick={async () => {
+                    await savePrompt(prompt.id, { favorite: !prompt.favorite });
+                    await refresh();
+                  }}
                 >
                   <Star aria-hidden />
                 </button>
               </div>
 
-              <Link href={`/prompts/${prompt.id}`} className="prompt-card__link">
+              <button type="button" className="prompt-card__link" onClick={() => setEditing(prompt.id)}>
                 <h2>{prompt.title}</h2>
                 {prompt.description ? <p>{prompt.description}</p> : null}
                 {prompt.body ? <pre className="prompt-card__body">{prompt.body.slice(0, 180)}</pre> : null}
-              </Link>
+              </button>
 
               <div className="prompt-card__foot">
                 <span className="mono">{formatDate(prompt.updated_at)}</span>
-                <button
-                  type="button"
-                  className="btn btn--small"
-                  onClick={() => copy(prompt)}
-                  disabled={!prompt.body}
-                >
+                <button type="button" className="btn btn--small" onClick={() => copy(prompt)} disabled={!prompt.body}>
                   <Copy aria-hidden />
                   {copied === prompt.id ? "Copié" : "Copier"}
                 </button>
