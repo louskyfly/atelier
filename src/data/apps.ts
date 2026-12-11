@@ -700,5 +700,29 @@ export const APPS: CatalogApp[] = [
     "status": "termine",
     "favorite": false,
     "createdAt": "2026-07-19"
+  },
+  {
+    "id": "room-lights",
+    "name": "room-lights",
+    "tagline": "Mes lampes réagissent à ce que fait l'ordinateur.",
+    "description": "Pont local entre les ampoules Tuya / LSC Smart Connect et le PC : quinze scénarios synchronisés, interface web depuis le téléphone, respiration verte en fin de prompt OpenCode, lueur bleue à chaque message WhatsApp.",
+    "category": "Outils",
+    "url": "http://192.168.1.187:8799",
+    "repo": "https://github.com/louskyfly/room-lights",
+    "language": "Python",
+    "topics": [
+      "tuya",
+      "lights",
+      "home-automation",
+      "opencode"
+    ],
+    "accent": "#2f4a3a",
+    "image": "/apps/room-lights.jpg",
+    "year": "2026",
+    "updatedAt": "2026-12-11",
+    "isPrivate": false,
+    "status": "en-developpement",
+    "favorite": false,
+    "createdAt": "2026-12-11"
   }
 ]
