@@ -1,53 +1,62 @@
 ﻿# Atelier
 
-Plateforme personnelle : applications, outils, prompts, notes, carnets et inspirations,
-réunis dans un espace unique, synchronisé entre iPad, ordinateur et téléphone.
+Plateforme personnelle : applications, prompts, notes et inspirations, réunis
+dans un espace unique.
 
-> Nom de code « Atelier », à confirmer.
-> Ce dépôt remplace progressivement [Nocturne](https://github.com/louskyfly/nocturne),
-> dont le catalogue et le contenu sont repris.
+**En ligne :** https://louskyfly.github.io/atelier/
 
-## Démarrer
+Tout fonctionne **dans le navigateur** : aucune base distante, aucun compte,
+aucun serveur. Les données sont stockées dans l’IndexedDB du navigateur
+(site par site, appareil par appareil) et s’exportent en un fichier JSON.
+
+## Lancer
 
 ```bash
 npm install
-npm run dev
+npm run dev      # http://localhost:3000
 ```
 
-Ouvrir http://localhost:3000.
+## Publier
 
-## État actuel
+```bash
+npm run deploy:pages
+```
 
-- Direction visuelle ivoire et anthracite, navigation bureau / tablette / téléphone.
-- Catalogue de 34 applications repris de Nocturne, avec recherche, filtres et deux affichages.
-- Tableau de bord et réglages à l’état réel : aucun service n’est présenté comme connecté.
-- Schéma Supabase complet (tables, index, recherche plein texte, RLS, stockage) et
-  écrans de connexion, inscription, mot de passe oublié, réinitialisation.
-- Connexion réelle à Supabase, garde de session sur toutes les pages, déconnexion.
-- Catalogue synchronisé : les 34 applications sont importées dans le compte au
-  premier passage.
-- Bibliothèque de prompts : création, édition, sauvegarde automatique, catégories,
-  étiquettes, favoris, recherche, copie, export Markdown/TXT, versions et restauration.
-- Tableau de bord et réglages alimentés par les données réelles du compte.
+Le script construit une version statique (`out/`) avec le préfixe `/atelier`
+et la pousse sur la branche `gh-pages` :
 
-Prochaine étape : créer le projet Supabase, puis importer les données Nocturne.
+- site : https://louskyfly.github.io/atelier/
+- dépôt : https://github.com/louskyfly/atelier
 
-Voir [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md),
-[`docs/SETUP-SUPABASE.md`](docs/SETUP-SUPABASE.md) et
-[`docs/MIGRATION-NOCTURNE.md`](docs/MIGRATION-NOCTURNE.md).
+## Ce qui est en place
 
-## Structure
+- Direction visuelle sombre, typographie éditoriale (Fraunces + Inter Tight).
+- Catalogue de 40 applications : reprise de Nocturne, puis **synchronisation
+  automatique des dépôts publics GitHub** (nom, description, thèmes, année).
+- Bibliothèque de prompts : catégories, étiquettes, favoris, copies,
+  export `.md` / `.txt`, sauvegarde automatique locale.
+- Réglages : espace utilisé, export/import JSON, remise à zéro.
+- Aucun serveur : le site est un dossier de fichiers statiques.
+
+## Architecture
 
 ```text
 src/
-  app/(app)/        pages de la plateforme (shell commun)
-  app/(auth)/       connexion, inscription, mot de passe
-  app/auth/         callback et déconnexion
-  components/       shell, catalogue, tableau de bord, formulaires
-  data/apps.ts      catalogue repris de Nocturne
-  lib/supabase/     clients navigateur et serveur, configuration
-supabase/migrations/schema SQL, RLS et stockage
-docs/               architecture, migration, mise en route
-public/apps/        visuels du catalogue
+  app/(app)/        accueil, applications, prompts, réglages
+  components/       shell, catalogue, bibliothèque, éditeur
+  data/apps.ts      catalogue d’amorçage (reprise de Nocturne)
+  lib/local/        IndexedDB, magasin local, synchronisation GitHub
+  lib/prompts.ts    types et catégories de prompts
+scripts/deploy-pages.mjs   publication sur GitHub Pages
 ```
 
+## Données
+
+| Magasin | Contenu |
+|---|---|
+| `apps` | catalogue des applications |
+| `prompts` | prompts, avec catégories et étiquettes |
+| `notes` | notes rapides |
+| `meta` | amorçage, date de la dernière synchro GitHub |
+
+Une sauvegarde JSON complète s’obtient dans **Réglages → Sauvegarde**.
