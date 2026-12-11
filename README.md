@@ -23,8 +23,12 @@ Ouvrir http://localhost:3000.
 - Tableau de bord et réglages à l’état réel : aucun service n’est présenté comme connecté.
 - Schéma Supabase complet (tables, index, recherche plein texte, RLS, stockage) et
   écrans de connexion, inscription, mot de passe oublié, réinitialisation.
-- Tant que les clés Supabase ne sont pas renseignées, la plateforme reste en mode
-  local et les écrans de compte affichent la procédure de configuration.
+- Connexion réelle à Supabase, garde de session sur toutes les pages, déconnexion.
+- Catalogue synchronisé : les 34 applications sont importées dans le compte au
+  premier passage.
+- Bibliothèque de prompts : création, édition, sauvegarde automatique, catégories,
+  étiquettes, favoris, recherche, copie, export Markdown/TXT, versions et restauration.
+- Tableau de bord et réglages alimentés par les données réelles du compte.
 
 Prochaine étape : créer le projet Supabase, puis importer les données Nocturne.
 
