@@ -40,6 +40,13 @@ et la pousse sur la branche `gh-pages` :
   export `.md` / `.txt`, sauvegarde automatique locale.
 - Réglages : espace utilisé, export/import JSON, remise à zéro.
 - Notes rapides, onglet Prompts sur mobile, prompts design fournis par défaut.
+- Carnets à pages (créer, éditer, couleurs, recherche) avec import de la
+  sauvegarde Nocturne depuis l'onglet Carnets.
+- Inspirations : liens, images, catégories, favoris (2 design fournies).
+- Outils sans compte : minuteur, chronomètre, convertisseurs, compteur de
+  texte, générateur de prompt OpenCode, mot de passe, hasard, couleur.
+- Météo Open-Meteo sur l'accueil (ville ou position, sans clé) et tableau
+  de bord personnalisable (widgets affichés ou masqués).
 - Ajout à l'écran d'accueil (iPad, iPhone, Android) avec le logo Lumen :
   manifest PWA + icônes PNG 180/192/512 et maskable, régénérables avec
   `node scripts/generate-icons.mjs`.
@@ -66,6 +73,8 @@ scripts/deploy-pages.mjs   publication sur GitHub Pages
 | `apps` | catalogue des applications |
 | `prompts` | prompts, avec catégories et étiquettes |
 | `notes` | notes rapides |
+| `notebooks` | carnets à pages |
+| `ideas` | inspirations |
 | `meta` | amorçage, date de la dernière synchro GitHub |
 
 Une sauvegarde JSON complète s’obtient dans **Réglages → Sauvegarde**.

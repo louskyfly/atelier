@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Grid2x2, House, NotebookPen, Settings, Sparkles } from "lucide-react";
+import { BookOpen, Grid2x2, House, Lightbulb, NotebookPen, Settings, Sparkles, Wrench } from "lucide-react";
 import { NAV_FOOT, NAV_MAIN, NAV_WORK, SECTION_TITLES, type NavItem } from "@/lib/nav";
 import type { ReactNode } from "react";
 
@@ -13,16 +13,6 @@ function isActive(pathname: string, href: string) {
 function SidebarLink({ item, pathname }: { item: NavItem; pathname: string }) {
   const Icon = item.icon;
   const active = isActive(pathname, item.href);
-
-  if (item.soon) {
-    return (
-      <span className="nav-item" data-soon="true" title="Module à venir">
-        <Icon aria-hidden />
-        <span>{item.label}</span>
-        <span className="nav-item__soon">à venir</span>
-      </span>
-    );
-  }
 
   return (
     <Link className="nav-item" data-active={active} href={item.href}>
@@ -115,6 +105,18 @@ export function Shell({ children }: { children: ReactNode }) {
         <Link className="tab" data-active={pathname.startsWith("/notes")} href="/notes">
           <NotebookPen aria-hidden />
           Notes
+        </Link>
+        <Link className="tab" data-active={pathname.startsWith("/notebooks")} href="/notebooks">
+          <BookOpen aria-hidden />
+          Carnets
+        </Link>
+        <Link className="tab" data-active={pathname.startsWith("/ideas")} href="/ideas">
+          <Lightbulb aria-hidden />
+          Idées
+        </Link>
+        <Link className="tab" data-active={pathname.startsWith("/tools")} href="/tools">
+          <Wrench aria-hidden />
+          Outils
         </Link>
         <Link className="tab" data-active={pathname.startsWith("/settings")} href="/settings">
           <Settings aria-hidden />

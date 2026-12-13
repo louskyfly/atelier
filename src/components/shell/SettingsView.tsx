@@ -7,6 +7,9 @@ import {
   exportAll,
   importAll,
   listApps,
+  listIdeas,
+  listNotebooks,
+  listNotes,
   listPrompts,
   resetAll,
   storageUsage,
@@ -19,8 +22,7 @@ function mo(value: number) {
 }
 
 export function SettingsView() {
-  const [apps, setApps] = useState(0);
-  const [prompts, setPrompts] = useState(0);
+  const [counts, setCounts] = useState({ apps: 0, prompts: 0, notes: 0, notebooks: 0, ideas: 0 });
   const [usage, setUsage] = useState<{ usage: number; quota: number } | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const [confirming, setConfirming] = useState(false);
@@ -28,18 +30,27 @@ export function SettingsView() {
 
   async function load() {
     await ensureSeed();
-    const [appsRows, promptRows, estimate] = await Promise.all([
-      listApps(),
-      listPrompts(),
-      storageUsage(),
-    ]);
-    setApps(appsRows.length);
-    setPrompts(promptRows.length);
+    const [appsRows, promptRows, noteRows, notebookRows, ideaRows, estimate] =
+      await Promise.all([
+        listApps(),
+        listPrompts(),
+        listNotes(),
+        listNotebooks(),
+        listIdeas(),
+        storageUsage(),
+      ]);
+    setCounts({
+      apps: appsRows.length,
+      prompts: promptRows.length,
+      notes: noteRows.length,
+      notebooks: notebookRows.length,
+      ideas: ideaRows.length,
+    });
     setUsage(estimate);
   }
 
   useEffect(() => {
-    load().catch(() => {});
+    void Promise.resolve().then(() => load().catch(() => {}));
   }, []);
 
   async function download() {
@@ -61,7 +72,7 @@ export function SettingsView() {
       const payload = JSON.parse(await chosen.text());
       await importAll(payload);
       await load();
-      setMessage(`Importé : ${payload.apps?.length ?? 0} applications, ${payload.prompts?.length ?? 0} prompts.`);
+      setMessage(`Importé : ${payload.apps?.length ?? 0} applications, ${payload.prompts?.length ?? 0} prompts, ${payload.notes?.length ?? 0} notes, ${payload.notebooks?.length ?? 0} carnets, ${payload.ideas?.length ?? 0} inspirations.`);
     } catch (caught) {
       setMessage(`Import impossible : ${(caught as Error).message}`);
     } finally {
@@ -75,15 +86,15 @@ export function SettingsView() {
         <div>
           <h2>Données</h2>
         </div>
-        <p>Applications, prompts et notes vivent dans ce navigateur, et se synchronisent entre tes appareils quand Supabase est branché ci-dessous.</p>
-        <span className="badge">{apps} apps · {prompts} prompts</span>
+        <p>Applications, prompts, notes, carnets et inspirations vivent dans ce navigateur, et se synchronisent entre tes appareils quand Supabase est branché ci-dessous.</p>
+        <span className="badge">{counts.apps} apps · {counts.prompts} prompts · {counts.notes} notes · {counts.notebooks} carnets · {counts.ideas} inspirations</span>
       </div>
 
       <div className="settings-row">
         <div>
           <h2>Espace</h2>
         </div>
-        <p>Ce qui est occupé, images comprises quand les carnets seront importés.</p>
+        <p>Ce qui est occupé dans ce navigateur, images des carnets et inspirations comprises.</p>
         <span className="badge">{usage ? `${mo(usage.usage)} / ${mo(usage.quota)}` : "—"}</span>
       </div>
 
@@ -109,7 +120,7 @@ export function SettingsView() {
         <div>
           <h2>Remise à zéro</h2>
         </div>
-        <p>Efface applications, prompts et notes de ce navigateur. Irréversible.</p>
+        <p>Efface applications, prompts, notes, carnets et inspirations de ce navigateur. Irréversible.</p>
         {confirming ? (
           <div className="button-row">
             <button
@@ -139,7 +150,7 @@ export function SettingsView() {
       <SyncSettings />
 
       {message ? <p className="settings-note">{message}</p> : null}
-      <p className="settings-note">Lumen · version 1.1 · local + synchro Supabase</p>
+      <p className="settings-note">Lumen · version 1.2 · local + synchro Supabase</p>
     </div>
   );
 }

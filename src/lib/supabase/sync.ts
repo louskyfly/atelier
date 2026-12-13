@@ -18,13 +18,35 @@ import { getSupabase } from "./client";
  * Lumen continue en mode local, comme avant.
  */
 
-export type SyncKind = "apps" | "prompts" | "notes";
-const KINDS: SyncKind[] = ["apps", "prompts", "notes"];
+export type SyncKind = "apps" | "prompts" | "notes" | "notebooks" | "ideas";
+const KINDS: SyncKind[] = ["apps", "prompts", "notes", "notebooks", "ideas"];
+
+/**
+ * La table lumen_sync créée en base n'accepte que apps/prompts/notes
+ * (contrainte de la migration 0004). Les carnets et inspirations voyagent
+ * donc sous le type « notes », avec un préfixe dans l'identifiant distant,
+ * pour se synchroniser dès maintenant sans refaire la base.
+ * La migration 0005 ouvrira les vrais types le jour où elle sera exécutée.
+ */
+function remoteKind(kind: SyncKind): string {
+  return kind === "notebooks" || kind === "ideas" ? "notes" : kind;
+}
+function remoteId(kind: SyncKind, id: string): string {
+  return kind === "notebooks" || kind === "ideas" ? `${kind}:${id}` : id;
+}
+function logicalKind(row: { kind: string; record_id: string }): SyncKind | null {
+  if (row.record_id.startsWith("notebooks:")) return "notebooks";
+  if (row.record_id.startsWith("ideas:")) return "ideas";
+  return (KINDS as string[]).includes(row.kind) ? (row.kind as SyncKind) : null;
+}
+function logicalId(row: { record_id: string }): string {
+  return row.record_id.replace(/^(notebooks|ideas):/, "");
+}
 
 type AnyRecord = { id: string; [key: string]: unknown };
 type Tombstone = { kind: SyncKind; id: string; deleted_at: string };
 type RemoteRow = {
-  kind: SyncKind;
+  kind: string;
   record_id: string;
   data: AnyRecord | null;
   deleted_at: string | null;
@@ -102,7 +124,8 @@ async function doSync(): Promise<SyncResult> {
 
   const remote = new Map<string, RemoteRow>();
   for (const row of (remoteRows ?? []) as RemoteRow[]) {
-    remote.set(`${row.kind}:${row.record_id}`, row);
+    const kind = logicalKind(row);
+    if (kind) remote.set(`${kind}:${logicalId(row)}`, row);
   }
 
   const tombstones = await getMeta<Tombstone[]>(TOMBSTONES_KEY, []);
@@ -116,7 +139,9 @@ async function doSync(): Promise<SyncResult> {
     const localMap = new Map(local.map((record) => [record.id, record]));
     const ids = new Set<string>([
       ...localMap.keys(),
-      ...[...remote.values()].filter((r) => r.kind === kind).map((r) => r.record_id),
+      ...[...remote.values()]
+        .filter((r) => logicalKind(r) === kind)
+        .map((r) => logicalId(r)),
       ...tombstones.filter((t) => t.kind === kind).map((t) => t.id),
     ]);
 
@@ -140,8 +165,8 @@ async function doSync(): Promise<SyncResult> {
         }
         if (!remoteRow?.deleted_at || remoteRow.deleted_at < deleteStamp) {
           toPush.push({
-            kind,
-            record_id: id,
+            kind: remoteKind(kind),
+            record_id: remoteId(kind, id),
             data: null,
             deleted_at: deleteStamp,
             updated_at: deleteStamp,
@@ -157,8 +182,8 @@ async function doSync(): Promise<SyncResult> {
         merged.push(localRecord);
         if (!remoteRow || remoteStamp < localStamp || remoteRow.deleted_at) {
           toPush.push({
-            kind,
-            record_id: id,
+            kind: remoteKind(kind),
+            record_id: remoteId(kind, id),
             data: localRecord,
             deleted_at: null,
             updated_at: localStamp || new Date().toISOString(),

@@ -23,11 +23,11 @@ export const NAV_MAIN: NavItem[] = [
 ];
 
 export const NAV_WORK: NavItem[] = [
-  { href: "/tools", label: "Outils", icon: Wrench, soon: true },
+  { href: "/tools", label: "Outils", icon: Wrench },
   { href: "/prompts", label: "Prompts", icon: Sparkles },
   { href: "/notes", label: "Notes", icon: NotebookPen },
-  { href: "/notebooks", label: "Carnets", icon: BookOpen, soon: true },
-  { href: "/ideas", label: "Inspirations", icon: Lightbulb, soon: true },
+  { href: "/notebooks", label: "Carnets", icon: BookOpen },
+  { href: "/ideas", label: "Inspirations", icon: Lightbulb },
 ];
 
 export const NAV_FOOT: NavItem[] = [
@@ -40,5 +40,8 @@ export const SECTION_TITLES: Record<string, string> = {
   "/apps": "Catalogue d’applications",
   "/prompts": "Bibliothèque de prompts",
   "/notes": "Notes rapides",
+  "/tools": "Outils",
+  "/notebooks": "Carnets",
+  "/ideas": "Inspirations",
   "/settings": "Réglages",
 };

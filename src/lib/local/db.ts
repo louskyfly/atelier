@@ -2,12 +2,12 @@
 
 /**
  * Petite couche IndexedDB : la base vit dans le navigateur, rien ne part ailleurs.
- * Une seule base « atelier », quatre magasins : applications, prompts, notes, méta.
+ * Une seule base « atelier », magasins : applications, prompts, notes, carnets, inspirations, méta.
  */
 
 const DB_NAME = "atelier";
-const VERSION = 1;
-const STORES = ["apps", "prompts", "notes", "meta"] as const;
+const VERSION = 2;
+const STORES = ["apps", "prompts", "notes", "notebooks", "ideas", "meta"] as const;
 
 export type StoreName = (typeof STORES)[number];
 

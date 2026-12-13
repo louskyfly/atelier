@@ -1826,3 +1826,50 @@ input::placeholder {
 }
 .settings-field input:focus { outline: 2px solid var(--muted-2); outline-offset: 1px; }
 .settings-row .button-row { margin-top: 12px; }
+
+/* Lumen : carnets, inspirations, outils, météo */
+.dash-customize { display:flex; flex-wrap:wrap; align-items:center; gap:12px; margin:0 0 16px; }
+.weather-search { display:flex; gap:8px; align-items:center; margin-top:auto; }
+.weather-search .search { flex:1; min-width:0; }
+.notebook-layout { display:grid; grid-template-columns:280px minmax(0,1fr); gap:16px; align-items:start; }
+.notebook-list { display:flex; flex-direction:column; gap:8px; }
+.notebook-item { display:flex; gap:11px; align-items:flex-start; width:100%; padding:13px 14px; border:1px solid var(--line); border-radius:var(--radius); background:var(--surface); color:var(--ink); text-align:left; cursor:pointer; }
+.notebook-item:hover { border-color:var(--line-strong); }
+.notebook-item[data-active="true"] { border-color:var(--accent); background:var(--surface-2); }
+.notebook-item strong { display:block; font-size:14px; font-weight:550; }
+.notebook-item small { display:block; margin-top:2px; color:var(--muted); font-size:11.5px; }
+.notebook-item__dot { flex:none; width:12px; height:12px; margin-top:4px; border-radius:50%; }
+.notebook-editor { display:flex; flex-direction:column; gap:14px; padding:20px; }
+.notebook-cover { width:100%; max-height:220px; object-fit:cover; border-radius:var(--radius); border:1px solid var(--line); }
+.notebook-page-title { font-size:22px; }
+.notebook-page-body, .idea-card .editor-body, .tool-card .editor-body { min-height:0; }
+.color-dot { width:26px; height:26px; border-radius:50%; border:2px solid transparent; cursor:pointer; padding:0; }
+.color-dot[data-on="true"] { border-color:var(--ink); box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--ink-soft); }
+.idea-card__image { width:calc(100% + 32px); margin:-16px -16px 2px; aspect-ratio:16/9; object-fit:cover; border-bottom:1px solid var(--line); border-radius:var(--radius) var(--radius) 0 0; }
+.idea-card .editor-title { font-size:21px; }
+.idea-card__row { display:grid; grid-template-columns:130px minmax(0,1fr); gap:8px; }
+.icon-button { display:grid; place-items:center; width:32px; height:32px; border:1px solid var(--line); border-radius:50%; background:var(--surface); color:var(--muted); cursor:pointer; }
+.icon-button[data-on="true"] { color:var(--accent); border-color:var(--accent); }
+.icon-button svg { width:15px; height:15px; }
+.tool-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:14px; align-items:start; }
+.tool-body { display:flex; flex-direction:column; gap:13px; }
+.tool-clock { font-size:52px; line-height:1; letter-spacing:-.02em; }
+.tool-clock small { font-size:24px; color:var(--muted); }
+.tool-result { margin:0; font-size:17px; font-weight:550; }
+.tool-hint { margin:0; color:var(--muted); font-size:12.5px; line-height:1.55; }
+.tool-break { overflow-wrap:anywhere; font-size:14px; }
+.tool-color { width:100%; height:46px; padding:3px; border:1px solid var(--line-strong); border-radius:var(--radius-sm); background:var(--surface); cursor:pointer; }
+.tool-swatch { height:72px; border-radius:var(--radius); border:1px solid var(--line); }
+.tool-card .field { font-size:12px; color:var(--muted); }
+.tool-card input[type="range"] { width:100%; accent-color:var(--accent); }
+.empty-state svg { width:26px; height:26px; margin-bottom:10px; color:var(--accent); }
+@media (max-width: 900px) {
+  .notebook-layout { grid-template-columns:1fr; }
+  .notebook-list { flex-direction:row; overflow-x:auto; padding-bottom:4px; }
+  .notebook-item { min-width:210px; }
+}
+@media (max-width: 1023px) {
+  .tabbar { overflow-x:auto; scrollbar-width:none; }
+  .tabbar::-webkit-scrollbar { display:none; }
+  .tab { flex:1 0 68px; }
+}
