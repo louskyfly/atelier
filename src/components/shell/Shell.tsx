@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Grid2x2, House, Settings } from "lucide-react";
+import { Grid2x2, House, NotebookPen, Settings, Sparkles } from "lucide-react";
 import { NAV_FOOT, NAV_MAIN, NAV_WORK, SECTION_TITLES, type NavItem } from "@/lib/nav";
 import type { ReactNode } from "react";
 
@@ -37,16 +37,21 @@ export function Shell({ children }: { children: ReactNode }) {
   const section =
     Object.entries(SECTION_TITLES).find(([href]) =>
       href === "/" ? pathname === "/" : pathname.startsWith(href),
-    )?.[1] ?? "Atelier";
+    )?.[1] ?? "Lumen";
 
   return (
     <div className="shell">
       <aside className="sidebar">
         <Link className="sidebar__brand" href="/">
-          <strong>Atelier</strong>
-          <span className="sidebar__mark" aria-hidden>
-            A
-          </span>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            className="sidebar__logo"
+            src={`${process.env.NEXT_PUBLIC_BASE_PATH || ""}/logo.svg`}
+            alt=""
+            width={30}
+            height={30}
+          />
+          <strong>Lumen</strong>
           <span>personnel</span>
         </Link>
 
@@ -73,9 +78,9 @@ export function Shell({ children }: { children: ReactNode }) {
         </nav>
 
         <div className="sidebar__foot">
-          <div>Données dans ce navigateur.</div>
+          <div>Tes données, sur tous tes appareils.</div>
           <div style={{ marginTop: 4, color: "var(--muted-2)" }}>
-            Aucun compte, aucun serveur.
+            Synchro Supabase dans les Réglages.
           </div>
         </div>
       </aside>
@@ -102,6 +107,14 @@ export function Shell({ children }: { children: ReactNode }) {
         <Link className="tab" data-active={pathname.startsWith("/apps")} href="/apps">
           <Grid2x2 aria-hidden />
           Apps
+        </Link>
+        <Link className="tab" data-active={pathname.startsWith("/prompts")} href="/prompts">
+          <Sparkles aria-hidden />
+          Prompts
+        </Link>
+        <Link className="tab" data-active={pathname.startsWith("/notes")} href="/notes">
+          <NotebookPen aria-hidden />
+          Notes
         </Link>
         <Link className="tab" data-active={pathname.startsWith("/settings")} href="/settings">
           <Settings aria-hidden />

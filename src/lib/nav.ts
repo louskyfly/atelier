@@ -25,7 +25,7 @@ export const NAV_MAIN: NavItem[] = [
 export const NAV_WORK: NavItem[] = [
   { href: "/tools", label: "Outils", icon: Wrench, soon: true },
   { href: "/prompts", label: "Prompts", icon: Sparkles },
-  { href: "/notes", label: "Notes", icon: NotebookPen, soon: true },
+  { href: "/notes", label: "Notes", icon: NotebookPen },
   { href: "/notebooks", label: "Carnets", icon: BookOpen, soon: true },
   { href: "/ideas", label: "Inspirations", icon: Lightbulb, soon: true },
 ];
@@ -39,5 +39,6 @@ export const SECTION_TITLES: Record<string, string> = {
   "/": "Tableau de bord",
   "/apps": "Catalogue d’applications",
   "/prompts": "Bibliothèque de prompts",
+  "/notes": "Notes rapides",
   "/settings": "Réglages",
 };

@@ -11,6 +11,7 @@ import {
   resetAll,
   storageUsage,
 } from "@/lib/local/store";
+import { SyncSettings } from "./SyncSettings";
 
 function mo(value: number) {
   if (!value) return "0 Mo";
@@ -47,7 +48,7 @@ export function SettingsView() {
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
-    link.download = `atelier-sauvegarde-${new Date().toISOString().slice(0, 10)}.json`;
+    link.download = `lumen-sauvegarde-${new Date().toISOString().slice(0, 10)}.json`;
     link.click();
     URL.revokeObjectURL(url);
     setMessage("Sauvegarde téléchargée.");
@@ -74,7 +75,7 @@ export function SettingsView() {
         <div>
           <h2>Données</h2>
         </div>
-        <p>Applications, prompts et notes vivent dans le stockage de ce navigateur. Aucun serveur, aucun compte.</p>
+        <p>Applications, prompts et notes vivent dans ce navigateur, et se synchronisent entre tes appareils quand Supabase est branché ci-dessous.</p>
         <span className="badge">{apps} apps · {prompts} prompts</span>
       </div>
 
@@ -135,8 +136,10 @@ export function SettingsView() {
         )}
       </div>
 
+      <SyncSettings />
+
       {message ? <p className="settings-note">{message}</p> : null}
-      <p className="settings-note">Atelier · version 1.0 · sans serveur</p>
+      <p className="settings-note">Lumen · version 1.1 · local + synchro Supabase</p>
     </div>
   );
 }

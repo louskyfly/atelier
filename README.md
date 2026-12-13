@@ -1,13 +1,16 @@
-﻿# Atelier
+# Lumen
 
 Plateforme personnelle : applications, prompts, notes et inspirations, réunis
 dans un espace unique.
 
 **En ligne :** https://louskyfly.github.io/atelier/
 
-Tout fonctionne **dans le navigateur** : aucune base distante, aucun compte,
-aucun serveur. Les données sont stockées dans l’IndexedDB du navigateur
-(site par site, appareil par appareil) et s’exportent en un fichier JSON.
+Lumen (anciennement Atelier, même adresse) fonctionne **dans le navigateur** :
+les données sont stockées dans l’IndexedDB de chaque appareil et s’exportent
+en un fichier JSON. En branchant **Supabase** (gratuit, sans carte bancaire)
+dans **Réglages → Synchronisation**, prompts, notes et applis se synchronisent
+entre appareils, comme Nocturne : tu écris sur ton iPad, tu retrouves sur ton
+PC. Guide pas à pas : [docs/SETUP-SUPABASE.md](docs/SETUP-SUPABASE.md).
 
 ## Lancer
 
@@ -36,7 +39,10 @@ et la pousse sur la branche `gh-pages` :
 - Bibliothèque de prompts : catégories, étiquettes, favoris, copies,
   export `.md` / `.txt`, sauvegarde automatique locale.
 - Réglages : espace utilisé, export/import JSON, remise à zéro.
-- Aucun serveur : le site est un dossier de fichiers statiques.
+- Notes rapides, onglet Prompts sur mobile, prompts design fournis par défaut.
+- Synchronisation Supabase entre appareils (compte e-mail + mot de passe,
+  table `lumen_sync`, RLS) ; sans Supabase, mode local comme avant.
+- Le site reste un dossier de fichiers statiques (GitHub Pages).
 
 ## Architecture
 

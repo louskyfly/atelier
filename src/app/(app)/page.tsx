@@ -22,7 +22,10 @@ const ROADMAP = [
   { label: "Mode sombre et typographie", state: "Fait" },
   { label: "Stockage local dans le navigateur", state: "Fait" },
   { label: "Catalogue alimenté par GitHub", state: "Fait" },
-  { label: "Bibliothèque de prompts", state: "En cours" },
+  { label: "Bibliothèque de prompts", state: "Fait" },
+  { label: "Notes rapides", state: "Fait" },
+  { label: "Lumen : nouveau nom et logo", state: "Fait" },
+  { label: "Synchronisation Supabase entre appareils", state: "Prêt à brancher" },
   { label: "Import des carnets Nocturne", state: "À faire" },
   { label: "Tableau de bord personnalisable", state: "À faire" },
 ] as const;
@@ -143,7 +146,7 @@ export default function DashboardPage() {
             </div>
             <div className="stat-row">
               <span className="stat-value">{counts.prompts}</span>
-              <span className="stat-label">prompts · {VISUALS} visuels</span>
+              <span className="stat-label">prompts · {counts.notes} notes · {VISUALS} visuels</span>
             </div>
             <Link className="btn" href="/apps" style={{ alignSelf: "flex-start", marginTop: "auto" }}>
               <Grid2x2 aria-hidden />
@@ -165,8 +168,8 @@ export default function DashboardPage() {
                   : "Aucune note pour l’instant."}
               </strong>
               <span>
-                Les notes restent dans ce navigateur, comme le reste : rien ne
-                part sur un serveur.
+                Une fois Supabase branché dans les Réglages, tes notes se
+                retrouvent sur ton iPad et ton PC.
               </span>
             </div>
           </div>

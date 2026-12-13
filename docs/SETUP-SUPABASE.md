@@ -1,115 +1,47 @@
-# Activer les comptes et la synchronisation
+# Brancher la synchronisation Lumen (Supabase)
 
-Durée : environ dix minutes. Aucun paiement n’est nécessaire.
+But : écrire sur ton iPad et retrouver sur ton PC, comme Nocturne.
+Gratuit, sans carte bancaire, environ dix minutes, une seule fois.
 
-## 1. Créer le projet Supabase
+## Étape 1 — Créer le projet Supabase
 
-1. Ouvrir [supabase.com](https://supabase.com) → **Start your project**.
-2. Se connecter avec GitHub ou une adresse e-mail.
-3. **New project** :
-   - nom : `atelier` ;
-   - mot de passe de base de données : en générer un et le conserver ;
-   - région : **Europe (Paris)** ou la plus proche.
-4. Attendre la fin de la préparation (une à deux minutes).
+1. Ouvre [supabase.com](https://supabase.com) → **Start your project**, connecte-toi avec GitHub ou ton e-mail.
+2. **New project** : nom `lumen`, région **Europe (Paris)**, mot de passe de base de données généré et conservé dans ton gestionnaire de mots de passe.
+3. Attends la fin de la préparation (une à deux minutes).
 
-## 2. Créer les tables
+## Étape 2 — Créer les tables
 
-1. Dans le projet : **SQL Editor** → **New query**.
-2. Copier tout le contenu de [`supabase/migrations/0001_init.sql`](../supabase/migrations/0001_init.sql).
-3. Coller puis **Run**. Le résultat doit indiquer `Success`.
+Dans le projet : **SQL Editor** → **New query**, puis exécute, l'un après l'autre :
 
-Cela crée les tables, les index, la recherche plein texte, les politiques RLS
-et les buckets de stockage. Aucune donnée n’est encore présente.
+1. tout le contenu de [`supabase/migrations/0001_init.sql`](../supabase/migrations/0001_init.sql) → **Run** ;
+2. tout le contenu de [`supabase/migrations/0004_lumen_sync.sql`](../supabase/migrations/0004_lumen_sync.sql) → **Run**.
 
-## 3. Récupérer les deux clés
+Chaque fois, le résultat doit indiquer `Success`.
 
-**Project Settings** → **API** :
+Astuce e-mail : **Authentication → Sign In / Providers → Email**, désactive
+**Confirm Email** pour pouvoir créer ton compte sans attendre un e-mail de
+confirmation (le service d'envoi gratuit est très limité).
 
-- `Project URL` → `NEXT_PUBLIC_SUPABASE_URL`
-- `anon public` → `NEXT_PUBLIC_SUPABASE_ANON_KEY`
+## Étape 3 — Brancher Lumen et créer ton compte
 
-Ces deux valeurs sont publiques par conception ; la sécurité repose sur les
-politiques RLS. **Ne jamais** utiliser ni partager la clé `service_role`.
+1. Dans Supabase : **Project Settings → API**. Copie `Project URL` et la clé
+   `anon public`. Ne copie **jamais** la clé `service_role`.
+2. Ouvre Lumen → **Réglages → Synchronisation** : colle l'URL et la clé
+   `anon public`, clique **Brancher Supabase**.
+3. Juste en dessous, écris ton e-mail et un mot de passe, clique
+   **Créer mon compte**. Tes prompts, notes et applis partent dans le nuage.
+4. Sur ton autre appareil : ouvre Lumen, colle la même URL et la même clé
+   dans les Réglages, puis **Se connecter** avec le même e-mail et mot de
+   passe. Tout se retrouve, et ensuite c'est automatique.
 
-## 4. Renseigner le fichier `.env.local`
+Sans Supabase branché, Lumen continue en mode local, appareil par appareil,
+avec export/import JSON dans les Réglages.
 
-À la racine du projet :
+## Bon à savoir
 
-```env
-NEXT_PUBLIC_SUPABASE_URL=https://xxxxxxxx.supabase.co
-NEXT_PUBLIC_SUPABASE_ANON_KEY=eyJhbGciOi...
-```
-
-Redémarrer `npm run dev`. La connexion, l’inscription et le mot de passe oublié
-deviennent actifs ; les pages de la plateforme exigent alors une session.
-
-## 5. Régler les URL d’authentification
-
-**Authentication** → **URL Configuration** :
-
-- Site URL : l’adresse réellement ouverte — `http://localhost:3000` avec
-  `npm run dev`, `http://localhost:3100` avec `next start -p 3100` — puis
-  l’adresse Vercel en production ;
-- Redirect URLs : ajouter
-  `http://localhost:3000/auth/callback`,
-  `http://localhost:3100/auth/callback`
-  et `https://<domaine>/auth/callback`.
-
-Sans ces URL, les liens de confirmation et de réinitialisation renvoient une erreur.
-
-## 6. Si aucun e-mail de confirmation n’arrive
-
-Le service d’envoi intégré à Supabase n’est pas un vrai service d’e-mail : il ne
-livre **qu’aux adresses de l’équipe du projet** et plafonne à **2 e-mails par
-heure**. Toute autre adresse échoue avec `Email address not authorized`, et rien
-n’arrive dans la boîte.
-
-Deux façons de débloquer :
-
-- **Sans e-mail, tout de suite.** **Authentication** → **Sign In / Providers** →
-  **Email** → désactiver **Confirm Email** → enregistrer. L’inscription connecte
-  aussitôt et marque l’adresse comme confirmée. À réactiver avant d’ouvrir la
-  plateforme à d’autres personnes.
-- **Avec de vrais e-mails.** **Authentication** → **Emails** → **SMTP Settings** :
-  brancher un fournisseur (Resend, Postmark, Brevo…). Le plafond passe à
-  30 e-mails par heure, réglable ensuite dans **Rate Limits**.
-
-Sans boîte lisible, « mot de passe oublié » reste inopérant : garder le mot de
-passe dans un gestionnaire, et passer au SMTP avant de compter sur la
-récupération de compte.
-
-## 7. Vérifier
-
-1. Ouvrir `/signup`, créer un compte.
-2. Confirmer l’adresse reçue par e-mail (étape sautée si **Confirm Email**
-   est désactivé).
-3. Se connecter, puis vérifier dans **Table Editor** qu’une ligne `profiles` existe.
-4. Se déconnecter et se reconnecter depuis un autre navigateur : la session doit suivre.
-
-## Import des données Nocturne
-
-L’import s’appuie sur les fichiers exportés depuis Nocturne
-(`nocturne-sauvegarde-*.json` et `nocturne-creation-*.json`).
-Il sera branché après la création du compte, pour que les fichiers soient
-rattachés au bon utilisateur.
-
-## Catalogue GitHub
-
-Les dépôts publics du compte défini par `GITHUB_USER` (par défaut `louskyfly`)
-entrent seuls dans le catalogue : nom tiré du dépôt, description, lien,
-thèmes et année. La synchronisation tourne au plus une fois toutes les
-dix minutes, à l’ouverture de `/apps`.
-
-Une fiche déjà présente n’est jamais écrasée : seuls les champs vides sont
-complétés, et seuls les thèmes et le langage sont rafraîchis.
-
-Pour inclure aussi les dépôts privés, créer un jeton GitHub en lecture seule
-(scope `repo`) et le placer dans `.env.local` :
-
-```env
-GITHUB_USER=louskyfly
-GITHUB_TOKEN=ghp_...
-```
-
-Sans jeton, l’API GitHub limite à 60 requêtes par heure et par adresse : très
-au-dessus du besoin, puisque le résultat est mutualisé par processus.
+- La clé `anon public` est publique par conception : la sécurité repose sur
+  les politiques RLS, chaque compte ne voit que ses propres lignes.
+- En cas de modification des deux côtés, la plus récente gagne. Les
+  suppressions sont propagées aussi.
+- Ne donne jamais ton mot de passe Supabase ni ta clé `service_role` dans un
+  chat, à personne.

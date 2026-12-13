@@ -22,15 +22,16 @@ const mono = JetBrains_Mono({
 
 export const metadata: Metadata = {
   title: {
-    default: "Atelier — plateforme personnelle",
-    template: "%s · Atelier",
+    default: "Lumen — plateforme personnelle",
+    template: "%s · Lumen",
   },
   description:
     "Applications, outils, prompts, notes, carnets et inspirations, réunis dans un seul espace.",
-  applicationName: "Atelier",
+  applicationName: "Lumen",
+  icons: { icon: `${process.env.NEXT_PUBLIC_BASE_PATH || ""}/logo.svg` },
   appleWebApp: {
     capable: true,
-    title: "Atelier",
+    title: "Lumen",
     statusBarStyle: "default",
   },
   formatDetection: { telephone: false },
