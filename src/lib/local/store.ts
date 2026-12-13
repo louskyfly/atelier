@@ -1,7 +1,6 @@
 "use client";
 
 import { APPS, type CatalogApp } from "@/data/apps";
-import { SEED_PROMPTS } from "@/data/prompts-seed";
 import { clearSyncState, recordDeletion, scheduleSync } from "@/lib/supabase/sync";
 import type { PromptRecord } from "@/lib/prompts";
 import { clear, getAll, getMeta, put, putMany, remove, setMeta, uid } from "./db";
@@ -47,7 +46,7 @@ const SEED_IDEAS: IdeaRecord[] = [
     id: "idea-felvra-pinea",
     title: "Felvra — Pinea Tree Farm OS",
     description:
-      "Tableau de bord sombre pour une plantation de sapins : barre latérale, cartes de chiffres, carte des parcelles cliquable. Le prompt prêt à coller est dans l'onglet Prompts.",
+      "Tableau de bord sombre pour une plantation de sapins : barre latérale, cartes de chiffres, carte des parcelles cliquable.",
     url: "https://www.instagram.com/p/DgXQiXSlZDe/",
     image: "",
     category: "Design",
@@ -72,10 +71,19 @@ const SEED_IDEAS: IdeaRecord[] = [
 ];
 
 const SEED_KEY = "seed";
-const PROMPTS_SEED_KEY = "seed-prompts-v1";
 const IDEAS_SEED_KEY = "seed-ideas-v1";
 
-/** Premier lancement : catalogue Nocturne + prompts design fournis. */
+/**
+ * Anciens prompts design fournis avec Lumen, retirés le 2026-12-13 à la
+ * demande de lou : on les enlève aussi des appareils où ils avaient déjà
+ * été semés (et de la synchro), sans toucher à ses prompts personnels.
+ */
+const REMOVED_SEED_PROMPT_IDS = [
+  "prompt-design-dashboard-pinea",
+  "prompt-design-dashboard-oakline",
+];
+
+/** Premier lancement : catalogue Nocturne + inspirations design. */
 export async function ensureSeed() {
   const seeded = await getMeta<boolean>(SEED_KEY, false);
   if (!seeded) {
@@ -88,13 +96,12 @@ export async function ensureSeed() {
     }
     await setMeta(SEED_KEY, true);
   }
-  const promptsSeeded = await getMeta<boolean>(PROMPTS_SEED_KEY, false);
-  if (!promptsSeeded) {
-    const existing = await getAll<PromptRecord>("prompts");
-    const known = new Set(existing.map((prompt) => prompt.id));
-    const missing = SEED_PROMPTS.filter((prompt) => !known.has(prompt.id));
-    if (missing.length) await putMany("prompts", missing);
-    await setMeta(PROMPTS_SEED_KEY, true);
+  const existingPrompts = await getAll<PromptRecord>("prompts");
+  for (const prompt of existingPrompts) {
+    if (REMOVED_SEED_PROMPT_IDS.includes(prompt.id)) {
+      await remove("prompts", prompt.id);
+      await recordDeletion("prompts", prompt.id);
+    }
   }
   const ideasSeeded = await getMeta<boolean>(IDEAS_SEED_KEY, false);
   if (!ideasSeeded) {
@@ -300,7 +307,6 @@ export async function importAll(payload: AtelierExport) {
     await putMany("notebooks", payload.notebooks);
   if (Array.isArray(payload.ideas) && payload.ideas.length) await putMany("ideas", payload.ideas);
   await setMeta(SEED_KEY, true);
-  await setMeta(PROMPTS_SEED_KEY, true);
   await setMeta(IDEAS_SEED_KEY, true);
   scheduleSync();
 }
@@ -314,7 +320,6 @@ export async function resetAll() {
     clear("ideas"),
   ]);
   await setMeta(SEED_KEY, false);
-  await setMeta(PROMPTS_SEED_KEY, false);
   await setMeta(IDEAS_SEED_KEY, false);
   await clearSyncState();
 }
