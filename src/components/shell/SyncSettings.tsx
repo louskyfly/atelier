@@ -32,6 +32,9 @@ export function SyncSettings() {
     if (config) {
       setUrl(config.url);
       setAnonKey(config.anonKey);
+    } else {
+      setUrl("");
+      setAnonKey("");
     }
     const supabase = getSupabase();
     if (supabase) {
