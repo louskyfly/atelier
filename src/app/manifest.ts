@@ -21,25 +21,11 @@ export default function manifest(): MetadataRoute.Manifest {
     display: "standalone",
     background_color: "#000000",
     theme_color: "#000000",
+    // Icônes SVG uniquement : les PNG générés dans public/ ne sont pas
+    // publiés sur GitHub Pages (publication texte uniquement), les
+    // référencer ici donnerait des 404. L'icône iOS est embarquée en
+    // base64 dans le HTML (voir src/lib/apple-touch-icon.ts).
     icons: [
-      {
-        src: `${base}/icon-192.png`,
-        sizes: "192x192",
-        type: "image/png",
-        purpose: "any",
-      },
-      {
-        src: `${base}/icon-512.png`,
-        sizes: "512x512",
-        type: "image/png",
-        purpose: "any",
-      },
-      {
-        src: `${base}/icon-maskable-512.png`,
-        sizes: "512x512",
-        type: "image/png",
-        purpose: "maskable",
-      },
       {
         src: `${base}/logo.svg`,
         sizes: "any",

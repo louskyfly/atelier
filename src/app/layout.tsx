@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Fraunces, Inter_Tight, JetBrains_Mono } from "next/font/google";
+import { APPLE_TOUCH_ICON } from "@/lib/apple-touch-icon";
 import "./globals.css";
 
 const inter = Inter_Tight({
@@ -34,21 +35,14 @@ export const metadata: Metadata = {
         url: `${process.env.NEXT_PUBLIC_BASE_PATH || ""}/logo.svg`,
         type: "image/svg+xml",
       },
-      {
-        url: `${process.env.NEXT_PUBLIC_BASE_PATH || ""}/icon-192.png`,
-        sizes: "192x192",
-        type: "image/png",
-      },
-      {
-        url: `${process.env.NEXT_PUBLIC_BASE_PATH || ""}/icon-512.png`,
-        sizes: "512x512",
-        type: "image/png",
-      },
     ],
-    // Icône de l'écran d'accueil sur iPad / iPhone (PNG opaque 180×180).
+    // Icône de l'écran d'accueil sur iPad / iPhone : iOS exige un PNG
+    // (un SVG donne juste la lettre « L »). Le PNG 180×180 est embarqué
+    // en base64 dans le HTML (data URI), car les fichiers PNG ne peuvent
+    // pas toujours être publiés sur GitHub Pages depuis Muse.
     apple: [
       {
-        url: `${process.env.NEXT_PUBLIC_BASE_PATH || ""}/apple-touch-icon.png`,
+        url: APPLE_TOUCH_ICON,
         sizes: "180x180",
         type: "image/png",
       },
