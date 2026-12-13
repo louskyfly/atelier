@@ -16,6 +16,17 @@ function run(command, args, env = {}) {
   if (result.status !== 0) process.exit(result.status ?? 1);
 }
 
+console.log("Génération des icônes PNG (écran d'accueil)");
+const icons = spawnSync("node", ["scripts/generate-icons.mjs"], {
+  stdio: "inherit",
+  shell: isWindows,
+});
+if (icons.status !== 0) {
+  console.warn(
+    "Icônes PNG non régénérées (sharp absent ?) : on continue avec celles du dépôt.",
+  );
+}
+
 console.log("Construction pour https://louskyfly.github.io/atelier/");
 run("npm", ["run", "build"], { NEXT_PUBLIC_BASE_PATH: "/atelier" });
 

@@ -40,6 +40,9 @@ et la pousse sur la branche `gh-pages` :
   export `.md` / `.txt`, sauvegarde automatique locale.
 - Réglages : espace utilisé, export/import JSON, remise à zéro.
 - Notes rapides, onglet Prompts sur mobile, prompts design fournis par défaut.
+- Ajout à l'écran d'accueil (iPad, iPhone, Android) avec le logo Lumen :
+  manifest PWA + icônes PNG 180/192/512 et maskable, régénérables avec
+  `node scripts/generate-icons.mjs`.
 - Synchronisation Supabase entre appareils (compte e-mail + mot de passe,
   table `lumen_sync`, RLS) ; sans Supabase, mode local comme avant.
 - Le site reste un dossier de fichiers statiques (GitHub Pages).

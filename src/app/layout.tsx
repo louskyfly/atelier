@@ -28,7 +28,32 @@ export const metadata: Metadata = {
   description:
     "Applications, outils, prompts, notes, carnets et inspirations, réunis dans un seul espace.",
   applicationName: "Lumen",
-  icons: { icon: `${process.env.NEXT_PUBLIC_BASE_PATH || ""}/logo.svg` },
+  icons: {
+    icon: [
+      {
+        url: `${process.env.NEXT_PUBLIC_BASE_PATH || ""}/logo.svg`,
+        type: "image/svg+xml",
+      },
+      {
+        url: `${process.env.NEXT_PUBLIC_BASE_PATH || ""}/icon-192.png`,
+        sizes: "192x192",
+        type: "image/png",
+      },
+      {
+        url: `${process.env.NEXT_PUBLIC_BASE_PATH || ""}/icon-512.png`,
+        sizes: "512x512",
+        type: "image/png",
+      },
+    ],
+    // Icône de l'écran d'accueil sur iPad / iPhone (PNG opaque 180×180).
+    apple: [
+      {
+        url: `${process.env.NEXT_PUBLIC_BASE_PATH || ""}/apple-touch-icon.png`,
+        sizes: "180x180",
+        type: "image/png",
+      },
+    ],
+  },
   appleWebApp: {
     capable: true,
     title: "Lumen",
