@@ -242,10 +242,11 @@ export function AppCatalog({ apps }: { apps: CatalogApp[] }) {
           <div className="portfolio-main">
             {view === "grid" ? (
               <div className="app-grid">
-                {results.map((app) => (
+                {results.map((app, index) => (
                   <button
                     key={app.id}
                     type="button"
+                    style={{ animationDelay: `${Math.min(index, 14) * 55}ms` }}
                     className="app-card app-card--button"
                     data-selected={selected?.id === app.id}
                     onClick={() => setSelectedId(app.id)}
@@ -325,7 +326,7 @@ export function AppCatalog({ apps }: { apps: CatalogApp[] }) {
 
           {/* Fiche de détail du projet sélectionné */}
           {selected ? (
-            <aside className="card project-detail" aria-label={`Fiche de ${selected.name}`}>
+            <aside key={selected.id} className="card project-detail" aria-label={`Fiche de ${selected.name}`}>
               <div className="project-detail__media">
                 {selected.image ? (
                   // eslint-disable-next-line @next/next/no-img-element
