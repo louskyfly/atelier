@@ -19,7 +19,7 @@ export type NavItem = {
 
 export const NAV_MAIN: NavItem[] = [
   { href: "/", label: "Accueil", icon: House },
-  { href: "/apps", label: "Applications", icon: Grid2x2 },
+  { href: "/apps", label: "Portfolio", icon: Grid2x2 },
 ];
 
 export const NAV_WORK: NavItem[] = [
@@ -37,7 +37,7 @@ export const NAV_FOOT: NavItem[] = [
 /** Sections déjà livrées, avec leur intitulé dans la barre supérieure. */
 export const SECTION_TITLES: Record<string, string> = {
   "/": "Tableau de bord",
-  "/apps": "Catalogue d’applications",
+  "/apps": "Portfolio",
   "/prompts": "Bibliothèque de prompts",
   "/notes": "Notes rapides",
   "/tools": "Outils",

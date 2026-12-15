@@ -1,18 +1,17 @@
 import type { Metadata } from "next";
 import { AppsView } from "@/components/apps/AppsView";
 
-export const metadata: Metadata = { title: "Applications" };
+export const metadata: Metadata = { title: "Portfolio" };
 
 export default function AppsPage() {
   return (
     <main className="page">
       <header className="page__head">
         <div>
-          <div className="eyebrow">Bibliothèque</div>
-          <h1 className="page__title">Applications</h1>
+          <div className="eyebrow">Portfolio</div>
+          <h1 className="page__title">Mes projets</h1>
           <p className="page__intro">
-            Tes dépôts GitHub y entrent automatiquement, avec leur description et
-            leurs thèmes. Tout est conservé dans ce navigateur.
+            Tous tes projets au même endroit, en cartes. Touche un projet pour voir sa fiche, puis ouvre-le ou va sur son GitHub.
           </p>
         </div>
       </header>

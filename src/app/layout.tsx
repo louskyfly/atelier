@@ -1,15 +1,15 @@
 import type { Metadata, Viewport } from "next";
-import { Fraunces, Inter_Tight, JetBrains_Mono } from "next/font/google";
+import { JetBrains_Mono, Urbanist } from "next/font/google";
 import { APPLE_TOUCH_ICON } from "@/lib/apple-touch-icon";
 import "./globals.css";
 
-const inter = Inter_Tight({
+const inter = Urbanist({
   subsets: ["latin"],
   variable: "--font-ui",
   display: "swap",
 });
 
-const display = Fraunces({
+const display = Urbanist({
   subsets: ["latin"],
   variable: "--font-display",
   display: "swap",
@@ -61,7 +61,7 @@ export const viewport: Viewport = {
   initialScale: 1,
   viewportFit: "cover",
   colorScheme: "dark",
-  themeColor: "#101114",
+  themeColor: "#0e1016",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
